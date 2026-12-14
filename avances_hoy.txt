@@ -1,0 +1,53 @@
+AVANCES DE HOY (11 DE JUNIO DE 2026)
+
+Se han completado e implementado importantes mejoras y refinamientos en los módulos de Análisis, KPIs y Control de Pasajeros en el panel de administración:
+
+1. MÓDULO ANÁLISIS Y KPIS:
+   - Separación de Vuelos Chárter: Se independizó el análisis y flujo de vuelos chárter de los vuelos comerciales y especiales en las tarjetas de estadísticas globales, tablas de ingresos por ruta y gráficos de ingresos.
+   - Filtro de Tipo de Vuelo: Se integró el parámetro reactivo URL 'selectedFlightType' en las vistas de KPIs y Tráfico y Tarifas para alternar entre "Todos (Regular + Especial)", "Solo Comercial" y "Solo Especial".
+   - Reporte de Tráfico y Tarifas:
+     * Se añadió una nueva métrica de categorías de pasajeros (Adulto, Niño, Infante) consultada desde la base de datos de manera dinámica.
+     * Se añadió un tercer gráfico de tipo Doughnut (Dona) para la representación de las categorías de pasajero.
+     * Se añadió la tabla de desglose correspondiente.
+     * Se optimizó el diseño redistribuyendo la grilla de gráficos y tablas a un formato limpio de 4 columnas.
+     * Se optimizó la vinculación visual mediante una paleta de 12 colores sin duplicaciones e indicadores circulares de color sincronizados entre gráficos y tablas.
+   - Orden del Menú: Se ajustó el orden de las vistas en el menú lateral bajo "Análisis y KPIs" (KPIs -> Vuelos Especiales -> Vuelos Chárter -> Reporte Ocupación -> Tráfico y Tarifas).
+
+2. MÓDULO CONTROL DE PASAJEROS:
+   - Reporte de Pasajeros (Movimiento de Pasajeros):
+     * Solución de Fuga de Memoria (Performance): Se eliminó la llamada masiva "DetalleVueloPasajero::all()", optimizando la consulta para que solo obtenga registros asociados a los vuelos del período seleccionado.
+     * Panel de Filtros: Se incorporó el panel reactivo de filtros de fecha por Día, Semana, Mes y Rango Personalizado.
+     * Cabecera Fija (Sticky Grid): Se reestructuró el CSS de la matriz tarifaria con alturas estables calculadas matemáticamente para evitar desalineación o superposición de cabeceras sticky.
+     * Estructura de Colores: Se reemplazaron los colores antiguos saturados por combinaciones sutiles y profesionales (Slate, Indigo, Blue, Emerald) respetando las categorías de grupo (Gold, Silver, Copper, Descuento).
+     * Soporte de Modo Oscuro: Integración completa de estilos y contrastes para el modo oscuro en la matriz de movimiento.
+     * El usuario removió las tarjetas de KPI superiores en el diseño final de esta vista para priorizar el espacio de la matriz.
+
+3. SOPORTE DE ENTORNO:
+   - Sintaxis verificada con "php -l".
+   - Limpieza completa de cachés de rutas, vistas compiladas y configuración (php artisan route:clear / cache:clear / view:clear).
+
+-----------------------------------------------------------------------
+AVANCES DE HOY (9 DE JULIO DE 2026)
+
+Se realizaron mejoras arquitectónicas en el Dashboard, implementaciones de usabilidad en SAT y correcciones de compatibilidad en el módulo de Auditoría:
+
+1. DASHBOARD PRINCIPAL Y WIDGETS:
+   - Refactorización Modular: Se fragmentó el widget general "StatsOverview" en 4 widgets individuales (`ComercialStatsOverview`, `CargaStatsOverview`, `CharterStatsOverview`, `SatStatsOverview`) facilitando su escalabilidad.
+   - Métricas Específicas: El widget de Vuelos Chárter fue modificado para contabilizar el N° de Contratos en lugar de vuelos operados, según los requerimientos operativos.
+   - Consolidación Visual de Fechas: Se añadió la fecha máxima de extracción ("Datos consolidados hasta el [Fecha]") en la cabecera de cada widget individual empujada hacia el extremo derecho, ahorrando valioso espacio vertical. Se solucionó el Fatal Error adaptando el renderizado a texto estricto (`?string`).
+   - Módulo de Cálculos Globales: Se diseñó e integró un nuevo widget final de Cálculos Globales que unifica y compara los Ingresos vs Egresos Totales y cálcula la Utilidad Neta con el margen porcentual de ganancia/pérdida.
+
+2. MÓDULO SERVICIOS SAT:
+   - Movimiento de Registros sin Pérdida de Datos: Se implementó una nueva acción en la cabecera (Header Action) de la página custom de "Registro Servicios" llamada "Cambiar Fecha / Regional".
+   - Esto permite que si un operador ingresa un registro masivo en un mes equivocado, pueda abrir un modal, seleccionar el mes correcto y migrar todos sus datos (cantidades, importes y observaciones) internamente sin necesidad de borrar y volver a teclear la información.
+
+3. MÓDULO DE LOGS DE AUDITORÍA:
+   - Resolución de Crash (Incompatibilidad): Se corrigió el error `Component::$container must not be accessed before initialization`. Este problema técnico sucedía por una mezcla de namespaces entre Infolist (`Schemas`) y formularios de Filament v5.6 en la definición.
+   - Corrección de Estado: Se reemplazó el uso de `->state()` por `->formatStateUsing()` dentro de todos los `TextInput` para evitar la sobreescritura del ciclo de vida del contenedor interno de Filament.
+   - Mejora Total de Layout (UI/UX): Se eliminó el uso del componente `Grid` problemático sustituyéndolo por un `Section` y `Group`. Además, se amplió enormemente el modal (`5xl`) y se ajustó el layout a 2 columnas completas, ubicando los bloques JSON de "Valores Anteriores" y "Valores Nuevos" lado a lado para facilitar radicalmente su comparación y auditoría visual.
+
+4. MEJORAS ADICIONALES EN MÓDULO SERVICIOS SAT (TIPO DE CAMBIO DINÁMICO):
+   - Integración de Tipo de Cambio en el Formulario: Se expandió la grilla del formulario de Registro de Servicios a 4 columnas para incorporar un campo numérico interactivo de "Tipo de Cambio".
+   - Reactividad en Caliente (Alpine.js): Las funciones de sumatoria de totales y categorías en el frontend se recalcularán al instante en cuanto el operador digite un nuevo tipo de cambio sin perder datos.
+   - Cálculo Fiel e Histórico: El modelo de detalles calcula ahora los importes consumiendo el tipo de cambio guardado en la planilla específica (cabecera) en vez del valor de configuración global del sistema, asegurando la inmutabilidad de los reportes históricos.
+   - Limpieza en Cabecera de Reporte: Se removió el tipo de cambio fijo "Bs. 6.96" del encabezado de la columna de reportes diarios, dejándolo dinámico.

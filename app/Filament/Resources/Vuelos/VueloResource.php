@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Filament\Resources\Vuelos;
+
+use App\Filament\Resources\Vuelos\Pages\CreateVuelo;
+use App\Filament\Resources\Vuelos\Pages\EditVuelo;
+use App\Filament\Resources\Vuelos\Pages\ListVuelos;
+use App\Filament\Resources\Vuelos\Schemas\VueloForm;
+use App\Filament\Resources\Vuelos\Tables\VuelosTable;
+use App\Models\Vuelo;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+
+class VueloResource extends Resource
+{
+    protected static ?string $model = Vuelo::class;
+
+    protected static ?string $modelLabel = 'Vuelo';
+    protected static ?string $pluralModelLabel = 'Vuelos';
+    protected static \UnitEnum|string|null $navigationGroup = 'Gestión Operativa';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    public static function form(Schema $schema): Schema
+    {
+        return VueloForm::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return VuelosTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListVuelos::route('/'),
+        ];
+    }
+}

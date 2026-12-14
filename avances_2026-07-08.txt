@@ -1,0 +1,19 @@
+AVANCES DE HOY (08 DE JULIO DE 2026)
+
+Se han completado importantes mejoras en el control de acceso al sistema y en la validación de registros operativos:
+
+1. MÓDULO DE SEGURIDAD Y PERMISOS:
+   - Creación de Rol Estratégico: Se programó e integró el nuevo rol "Revisor (Solo KPIs)" para brindar acceso exclusivo de lectura a los reportes y dashboards, bloqueando la vista de pasajeros o configuraciones en crudo.
+   - Gestión desde Frontend: Se añadieron al formulario de creación/edición de Usuarios los roles faltantes (Revisor, Operador Carga, Operador Charter, Operador SAT) para que el Administrador asigne permisos visualmente sin tocar la base de datos.
+   - Reestructuración de Políticas (Visión de Túnel): Se reescribieron todas las Policies y validaciones de Páginas de Filament para asegurar un acceso segmentado:
+     * Administrador: Acceso y control total.
+     * Consulta / Auditor: Acceso global pero de estricta lectura (se bloquean todos los botones de crear/editar/eliminar).
+     * Operadores Especializados (Comercial, Combustible, Charter, Carga, SAT): Aislamiento visual. Cada operador ve únicamente su menú correspondiente, pero con permisos totales para modificar sus registros. Se corrigieron fugas de permisos previas (como el acceso abierto en la política de Vuelos).
+
+2. MÓDULO CONTROL DE PASAJEROS (Registro de Pasajeros):
+   - Soporte para Modales: Se intervino y adaptó la lógica de guardado en segundo plano (CreateAction) para que el formulario de creación por Repeater funcione perfectamente dentro de una Ventana Modal.
+   - Edición Ultrarrápida: Se configuró un modal minimalista que se abre directamente desde la tabla y permite cambiar únicamente la "Cantidad" de pasajeros de un registro individual en un solo clic.
+   - Validación de Límite Máximo (70 Pasajeros):
+     * Se añadió una regla de negocio y validación de servidor que suma los pasajeros ya existentes en el vuelo más los que se intentan guardar.
+     * Si la sumatoria supera 70, el proceso se aborta, la transacción en la base de datos no procede y se lanza una alerta roja al usuario.
+     * Esta validación protege el sistema tanto al momento de "Crear" nuevos grupos como al "Editar" (incrementar) grupos existentes.

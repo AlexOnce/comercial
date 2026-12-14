@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Permite que el header Authorization se pase correctamente a PHP
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+
+
