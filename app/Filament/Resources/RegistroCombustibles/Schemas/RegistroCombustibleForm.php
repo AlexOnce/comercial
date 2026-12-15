@@ -72,21 +72,13 @@ class RegistroCombustibleForm
                                     $fecha = $get('filtro_fecha');
                                     $rutaId = $get('filtro_ruta');
 
-                                    $query->with('ruta')
+                                    $query->with(['ruta', 'registroCombustible'])
                                         ->where(function ($q) use ($record) {
                                             $q->where('es_conexion_virtual', false)
                                                 ->when($record?->vuelo_id, fn ($innerQ) => $innerQ->orWhere('vuelos.id', $record->vuelo_id));
                                         })
                                         ->when($fecha, fn ($q) => $q->whereDate('fecha_operacion', $fecha))
                                         ->when($rutaId, fn ($q) => $q->where('ruta_id', $rutaId));
-
-                                    // Si estamos editando, permitimos el vuelo actual
-                                    $vueloIdActual = $record?->vuelo_id;
-
-                                    $query->where(function ($q) use ($vueloIdActual) {
-                                        $q->whereDoesntHave('registroCombustible')
-                                            ->when($vueloIdActual, fn ($innerQ) => $innerQ->orWhere('vuelos.id', $vueloIdActual));
-                                    });
 
                                     return $query->orderBy('fecha_operacion', 'desc')->orderBy('hora_despegue', 'asc');
                                 }
@@ -95,13 +87,13 @@ class RegistroCombustibleForm
                                 $ruta = $record->ruta ? " · {$record->ruta->origen} → {$record->ruta->destino}" : ' · Sin ruta';
                                 $hora = $record->hora_despegue ? ' [' . Carbon::parse($record->hora_despegue)->format('H:i') . ']' : '';
                                 $fecha = $record->fecha_operacion?->format('d/m/Y') ?? '—';
-                                return "Vuelo {$record->numero_vuelo}{$ruta}{$hora} - {$fecha}";
+                                $nota = $record->registroCombustible ? ' · (ya tiene recarga)' : '';
+                                return "Vuelo {$record->numero_vuelo}{$ruta}{$hora} - {$fecha}{$nota}";
                             })
                             ->required()
                             ->live()
                             ->searchable()
                             ->preload()
-                            ->unique(ignoreRecord: true)
                             ->placeholder('Seleccione un Vuelo...')
                             ->afterStateUpdated(function ($state, $set, $get) {
                                 if (!$state) {

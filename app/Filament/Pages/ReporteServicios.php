@@ -2,12 +2,12 @@
 
 namespace App\Filament\Pages;
 
-use Filament\Pages\Page;
 use App\Models\Regional;
-use App\Models\Service;
-use App\Models\ServiceCategory;
 use App\Models\RegistroServicioSat;
 use App\Models\RegistroServicioSatDetalle;
+use App\Services\SatTarifaService;
+use Carbon\Carbon;
+use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 
@@ -15,10 +15,10 @@ class ReporteServicios extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-table-cells';
     protected string $view = 'filament.pages.reporte-servicios';
-    protected static ?string $title = 'Reporte de Servicios SAT';
-    protected static ?string $navigationLabel = 'Reporte Servicios';
+    protected static ?string $title = 'Reporte Mensual de Servicios SAT';
+    protected static ?string $navigationLabel = 'Reporte Mensual';
     protected static \UnitEnum|string|null $navigationGroup = 'Servicios SAT';
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     public static function canAccess(): bool
     {
@@ -34,22 +34,34 @@ class ReporteServicios extends Page
     #[Url(as: 'regional')]
     public $regionalId = '';
 
-    public function mount()
-    {
-        $this->year = date('Y');
-        $this->month = date('m');
+    public bool $soloConMovimiento = true;
 
-        $firstRegional = Regional::first();
-        if ($firstRegional) {
-            $this->regionalId = $firstRegional->id;
+    public function mount(): void
+    {
+        $latestFecha = RegistroServicioSat::where('tipo', 'detallado')->max('fecha')
+            ?? RegistroServicioSat::max('fecha');
+        $defaultDate = $latestFecha ? Carbon::parse($latestFecha) : now();
+
+        if (empty($this->year)) {
+            $this->year = $defaultDate->format('Y');
+        }
+        if (empty($this->month)) {
+            $this->month = $defaultDate->format('m');
+        }
+        if (empty($this->regionalId)) {
+            $firstRegional = Regional::orderBy('id')->first();
+            if ($firstRegional) {
+                $this->regionalId = $firstRegional->id;
+            }
         }
     }
 
-    public function resetFilters()
+    public function resetFilters(): void
     {
         $this->year = date('Y');
         $this->month = date('m');
-        $firstRegional = Regional::first();
+        $this->soloConMovimiento = true;
+        $firstRegional = Regional::orderBy('id')->first();
         if ($firstRegional) {
             $this->regionalId = $firstRegional->id;
         }
@@ -59,86 +71,142 @@ class ReporteServicios extends Page
     {
         $year = $this->year ?: date('Y');
         $month = $this->month ?: date('m');
-        $regionalId = $this->regionalId;
+        $regionalId = $this->regionalId ? intval($this->regionalId) : null;
 
-        // 1. DETALLADO (DIARIO) MATRIX
         $diasConDatos = [];
+        $fechasPorDia = [];
+        $tcDiarioPorDia = [];
         $matrizConsumosDiarios = [];
         $matrizUSDDiarios = [];
         $matrizBOBDiarios = [];
-        $totalesDetalladosPorServicio = [];
+        $totalesServicio = [];
+        $totalesDiaBob = [];
+        $precioUsadoServicio = [];
+        $monedaUsadaServicio = [];
+        $serviceIdsConMovimiento = [];
+
+        $registroLegacyMensual = null;
 
         if ($regionalId) {
             $registrosDiarios = RegistroServicioSat::where('tipo', 'detallado')
                 ->where('regional_id', $regionalId)
                 ->whereYear('fecha', $year)
                 ->whereMonth('fecha', $month)
+                ->orderBy('fecha', 'asc')
                 ->get();
 
-            $registroDiarioIds = $registrosDiarios->pluck('id')->toArray();
+            foreach ($registrosDiarios as $reg) {
+                $dia = intval($reg->fecha->format('d'));
+                $diasConDatos[] = $dia;
+                $fechasPorDia[$dia] = $reg->fecha->format('Y-m-d');
+                $tcDiarioPorDia[$dia] = floatval(
+                    $reg->tipo_cambio ?: SatTarifaService::getTipoCambioForDate($reg->fecha->format('Y-m-d'))
+                );
+                $totalesDiaBob[$dia] = 0.0;
+            }
 
-            $diasConDatos = $registrosDiarios->map(fn($r) => intval($r->fecha->format('d')))
-                ->unique()
-                ->sort()
-                ->values()
-                ->toArray();
+            $diasConDatos = array_values(array_unique($diasConDatos));
+            sort($diasConDatos);
+
+            $registroDiarioIds = $registrosDiarios->pluck('id')->all();
 
             if (!empty($registroDiarioIds)) {
-                $detallesDiarios = RegistroServicioSatDetalle::whereIn('registro_servicios_sat_id', $registroDiarioIds)->get();
+                $detallesDiarios = RegistroServicioSatDetalle::with('registro')
+                    ->whereIn('registro_servicios_sat_id', $registroDiarioIds)
+                    ->get();
 
                 foreach ($detallesDiarios as $det) {
-                    $fechaReg = $det->registro->fecha;
-                    $dia = intval($fechaReg->format('d'));
-
-                    if (!isset($matrizConsumosDiarios[$det->service_id])) {
-                        $matrizConsumosDiarios[$det->service_id] = [];
-                        $matrizUSDDiarios[$det->service_id] = [];
-                        $matrizBOBDiarios[$det->service_id] = [];
+                    if (!$det->registro) {
+                        continue;
                     }
+                    $dia = intval($det->registro->fecha->format('d'));
+                    $sid = intval($det->service_id);
+                    $serviceIdsConMovimiento[$sid] = true;
 
-                    $matrizConsumosDiarios[$det->service_id][$dia] = ($matrizConsumosDiarios[$det->service_id][$dia] ?? 0) + $det->quantity;
-                    $matrizUSDDiarios[$det->service_id][$dia] = ($matrizUSDDiarios[$det->service_id][$dia] ?? 0) + ($det->amount_usd ?? 0);
-                    $matrizBOBDiarios[$det->service_id][$dia] = ($matrizBOBDiarios[$det->service_id][$dia] ?? 0) + ($det->amount_bob ?? 0);
-                    $totalesDetalladosPorServicio[$det->service_id] = ($totalesDetalladosPorServicio[$det->service_id] ?? 0) + $det->total_amount;
+                    $qty = floatval($det->quantity);
+                    $usd = floatval($det->amount_usd ?? 0);
+                    $bob = floatval($det->amount_bob ?? 0);
+
+                    $matrizConsumosDiarios[$sid][$dia] = ($matrizConsumosDiarios[$sid][$dia] ?? 0.0) + $qty;
+                    $matrizUSDDiarios[$sid][$dia] = ($matrizUSDDiarios[$sid][$dia] ?? 0.0) + $usd;
+                    $matrizBOBDiarios[$sid][$dia] = ($matrizBOBDiarios[$sid][$dia] ?? 0.0) + $bob;
+
+                    if (!isset($totalesServicio[$sid])) {
+                        $totalesServicio[$sid] = ['cant' => 0.0, 'usd' => 0.0, 'bob' => 0.0];
+                    }
+                    $totalesServicio[$sid]['cant'] += $qty;
+                    $totalesServicio[$sid]['usd'] += $usd;
+                    $totalesServicio[$sid]['bob'] += $bob;
+
+                    $totalesDiaBob[$dia] = ($totalesDiaBob[$dia] ?? 0.0) + $bob;
+
+                    if (!isset($precioUsadoServicio[$sid]) && floatval($det->unit_price) > 0) {
+                        $precioUsadoServicio[$sid] = floatval($det->unit_price);
+                    }
+                    if (!isset($monedaUsadaServicio[$sid]) && $det->currency) {
+                        $monedaUsadaServicio[$sid] = $det->currency;
+                    }
+                }
+            } else {
+                // Fallback de lectura para meses históricos antiguos guardados como 'general'
+                $registroLegacyMensual = RegistroServicioSat::with(['detalles.service.category'])
+                    ->where('tipo', 'general')
+                    ->where('regional_id', $regionalId)
+                    ->whereYear('fecha', $year)
+                    ->whereMonth('fecha', $month)
+                    ->first();
+            }
+        }
+
+        // Categorías filtradas a los servicios propios de la regional (+ cualquiera con movimiento ese mes)
+        $categorias = collect();
+        if ($regionalId) {
+            $allCatRegional = SatTarifaService::getCategoriasForRegional($regionalId, array_keys($serviceIdsConMovimiento));
+            foreach ($allCatRegional as $cat) {
+                $svcs = $cat->services;
+                if ($this->soloConMovimiento && !empty($diasConDatos)) {
+                    $svcs = $svcs->filter(fn ($s) => isset($serviceIdsConMovimiento[$s->id]))->values();
+                }
+                if ($svcs->isNotEmpty()) {
+                    $clone = clone $cat;
+                    $clone->setRelation('services', $svcs);
+                    $categorias->push($clone);
                 }
             }
         }
 
-        $tcDiarioPorDia = [];
-        if ($regionalId && isset($registrosDiarios)) {
-            foreach ($registrosDiarios as $reg) {
-                $dia = intval($reg->fecha->format('d'));
-                $tcDiarioPorDia[$dia] = floatval($reg->tipo_cambio ?? ($reg->fecha->lt(\Carbon\Carbon::parse('2026-06-29')) ? 6.96 : \App\Models\Configuracion::getVal('tipo_cambio_dolar', 9.73)));
-            }
-        }
+        $regionals = Regional::orderBy('id')->get();
+        $regionalSeleccionada = $regionals->firstWhere('id', $regionalId);
 
-        // 2. Catalogs
-        $categorias = ServiceCategory::with(['services' => function ($q) {
-            $q->orderBy('name', 'asc');
-        }])->get();
-
-        $regionals = Regional::all();
-
-        // 3. Years list
         $yearsList = RegistroServicioSat::select(DB::raw('YEAR(fecha) as yr'))
             ->distinct()
             ->orderBy('yr', 'desc')
             ->pluck('yr')
+            ->map(fn ($y) => (string) $y)
             ->toArray();
 
-        if (empty($yearsList)) {
-            $yearsList = [date('Y')];
+        if (!in_array(date('Y'), $yearsList, true)) {
+            array_unshift($yearsList, date('Y'));
         }
+
+        $tcMin = !empty($tcDiarioPorDia) ? min($tcDiarioPorDia) : null;
+        $tcMax = !empty($tcDiarioPorDia) ? max($tcDiarioPorDia) : null;
 
         return [
             'categorias' => $categorias,
             'regionals' => $regionals,
+            'regionalSeleccionada' => $regionalSeleccionada,
             'diasConDatos' => $diasConDatos,
-            'matrizConsumosDiarios' => $matrizConsumosDiarios,
-            'matrizUSDDiarios' => $matrizUSDDiarios,
-            'matrizBOBDiarios' => $matrizBOBDiarios,
-            'totalesDetalladosPorServicio' => $totalesDetalladosPorServicio,
+            'fechasPorDia' => $fechasPorDia,
             'tcDiarioPorDia' => $tcDiarioPorDia,
+            'tcMin' => $tcMin,
+            'tcMax' => $tcMax,
+            'matrizConsumosDiarios' => $matrizConsumosDiarios,
+            'totalesServicio' => $totalesServicio,
+            'totalesDiaBob' => $totalesDiaBob,
+            'precioUsadoServicio' => $precioUsadoServicio,
+            'monedaUsadaServicio' => $monedaUsadaServicio,
+            'registroLegacyMensual' => $registroLegacyMensual,
             'yearsList' => $yearsList,
         ];
     }

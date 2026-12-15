@@ -248,6 +248,7 @@ class Kpis extends Page
 
             if ($flightsCount > 0 || $cargoRevenue > 0) {
                 $pax = $rutaVuelos->sum('total_pax');
+                $asientosRuta = $rutaVuelos->sum(fn ($v) => $v->asientos_ocupados);
                 $passengerRevenue = floatval($rutaVuelos->sum('ingreso_total'));
                 $fuelCost = floatval($rutaVuelos->sum('costo_combustible'));
 
@@ -272,7 +273,7 @@ class Kpis extends Page
                     'net_profit' => $netProfit,
                     'margin' => $totalRevenue > 0 ? ($netProfit / $totalRevenue) * 100 : 0,
                     'avg_pax' => $flightsCount > 0 ? round($pax / $flightsCount, 1) : 0,
-                    'factor_ocupacion' => $flightsCount > 0 ? round(($pax / ($flightsCount * 70)) * 100, 1) : 0,
+                    'factor_ocupacion' => $flightsCount > 0 ? round(($asientosRuta / ($flightsCount * 70)) * 100, 1) : 0,
                     'revenue_per_pax' => $pax > 0 ? round($totalRevenue / $pax, 2) : 0,
                 ]);
             }
@@ -319,7 +320,7 @@ class Kpis extends Page
 
         $excludedRouteIds = Ruta::getExcludedOccupancyRouteIds();
         $occupancyVuelos = $vuelos->reject(fn($v) => $v->es_conexion_virtual || in_array($v->ruta_id, $excludedRouteIds));
-        $occupancyPax = $occupancyVuelos->sum(fn($v) => $v->pax_a_bordo);
+        $occupancyPax = $occupancyVuelos->sum(fn($v) => $v->asientos_ocupados);
         $occupancyFlightsCount = $occupancyVuelos->count();
         $totalOccupancy = $occupancyFlightsCount > 0 ? round(($occupancyPax / ($occupancyFlightsCount * 70)) * 100, 1) : 0;
 

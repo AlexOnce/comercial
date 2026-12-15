@@ -9,13 +9,18 @@ class Service extends Model
     protected $fillable = ['service_category_id', 'name', 'unit_value', 'currency'];
 
     protected $casts = [
-        'unit_value' => 'decimal:2',
+        'unit_value' => 'decimal:4',
         'currency' => 'string',
     ];
 
     public function category()
     {
         return $this->belongsTo(ServiceCategory::class, 'service_category_id');
+    }
+
+    public function regionalTarifas()
+    {
+        return $this->hasMany(RegionalServiceTarifa::class, 'service_id');
     }
 
     public function flights()

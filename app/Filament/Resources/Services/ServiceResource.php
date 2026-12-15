@@ -24,6 +24,8 @@ class ServiceResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Servicios SAT';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCircleStack;
 
     protected static ?string $recordTitleAttribute = 'name';

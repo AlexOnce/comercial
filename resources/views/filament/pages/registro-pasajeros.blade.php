@@ -552,6 +552,233 @@
         .rp-btn-save:hover {
             background: #1e40af;
         }
+
+        /* Importador de PDFs del Día */
+        .rp-btn-import {
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: none;
+            background: #059669;
+            color: #ffffff !important;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .rp-btn-import:hover {
+            background: #047857;
+        }
+
+        .rp-imp-panel {
+            padding: 18px 20px;
+            margin-bottom: 16px;
+        }
+        .rp-imp-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .dark .rp-imp-header {
+            border-bottom-color: #1e293b !important;
+        }
+        .rp-imp-dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 22px 18px;
+            text-align: center;
+            background: #f8fafc;
+            transition: border-color 0.15s ease;
+        }
+        .rp-imp-dropzone:hover {
+            border-color: #3b82f6;
+        }
+        .dark .rp-imp-dropzone {
+            background: #111827 !important;
+            border-color: #334155 !important;
+        }
+        .rp-imp-file-input {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #334155;
+        }
+        .dark .rp-imp-file-input {
+            color: #e2e8f0 !important;
+        }
+
+        .rp-imp-alert-warn {
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        .dark .rp-imp-alert-warn {
+            background: rgba(217, 119, 6, 0.14) !important;
+            border-color: rgba(245, 158, 11, 0.35) !important;
+            color: #fcd34d !important;
+        }
+        .rp-imp-alert-err {
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        .dark .rp-imp-alert-err {
+            background: rgba(220, 38, 38, 0.15) !important;
+            border-color: rgba(239, 68, 68, 0.35) !important;
+            color: #fca5a5 !important;
+        }
+        .rp-imp-alert-warn ul,
+        .rp-imp-alert-err ul {
+            margin: 6px 0 0 18px;
+            padding: 0;
+            list-style: disc;
+        }
+
+        .rp-imp-summary {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 900px) {
+            .rp-imp-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .rp-imp-stat {
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .dark .rp-imp-stat {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .rp-imp-stat-lbl {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .dark .rp-imp-stat-lbl {
+            color: #94a3b8 !important;
+        }
+        .rp-imp-stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 2px;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+        }
+        .dark .rp-imp-stat-val {
+            color: #f8fafc !important;
+        }
+
+        .rp-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .rp-badge-new {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .dark .rp-badge-new {
+            background: rgba(16, 185, 129, 0.2) !important;
+            color: #6ee7b7 !important;
+        }
+        .rp-badge-exists {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .dark .rp-badge-exists {
+            background: rgba(245, 158, 11, 0.2) !important;
+            color: #fcd34d !important;
+        }
+        .rp-badge-dup {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .dark .rp-badge-dup {
+            background: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+        .rp-badge-err {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .dark .rp-badge-err {
+            background: rgba(239, 68, 68, 0.2) !important;
+            color: #fca5a5 !important;
+        }
+
+        .rp-imp-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .dark .rp-imp-actions {
+            border-top-color: #1e293b !important;
+        }
+        .rp-imp-checkbox-lbl {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+        }
+        .dark .rp-imp-checkbox-lbl {
+            color: #e2e8f0 !important;
+        }
+        .rp-imp-money {
+            font-weight: 700;
+            color: #059669;
+            font-variant-numeric: tabular-nums;
+        }
+        .dark .rp-imp-money {
+            color: #34d399 !important;
+        }
+        .rp-imp-btn-confirm {
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 8px;
+            border: none;
+            background: #2563eb;
+            color: #ffffff !important;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .rp-imp-btn-confirm:hover {
+            background: #1d4ed8;
+        }
+        .rp-imp-btn-confirm:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
     </style>
 
     <div class="rp-wrap">
@@ -580,8 +807,234 @@
                         style="width: 170px;"
                         placeholder="Buscar vuelo o tramo..."
                     />
+                    @if($canEdit)
+                        <button type="button" wire:click="openPdfImporter" class="rp-btn-import">
+                            Importar PDFs del Día
+                        </button>
+                    @endif
                 </div>
             </div>
+
+            {{-- Panel: Importador de PDFs de Pases de Abordar por Día (Paso 1) --}}
+            @if($showPdfImporter && $canEdit)
+                <div class="rp-card rp-imp-panel">
+                    <div class="rp-imp-header">
+                        <div>
+                            <div class="rp-flight-num" style="font-size: 15px;">
+                                Importar PDFs de Pasajeros por Día
+                            </div>
+                            <div class="rp-kpi-sub">
+                                Selecciona todos los PDFs de pases de abordar de una fecha (ej. <code>715 CBB-VVI.pdf</code>, <code>716 VVI-TDD.pdf</code>). El sistema genera primero una vista previa verificada sin modificar la base de datos.
+                            </div>
+                        </div>
+                        <button type="button" wire:click="closePdfImporter" class="rp-btn-nav">
+                            Cerrar
+                        </button>
+                    </div>
+
+                    @if(!$pdfPreview)
+                        <div class="rp-imp-dropzone">
+                            <div class="rp-flight-num" style="font-size: 13.5px;">
+                                Selecciona uno o varios archivos PDF del día
+                            </div>
+                            <div class="rp-kpi-sub" style="margin-top: 4px;">
+                                El nombre de cada archivo debe incluir el tramo físico (ej. <strong>705 CBB-VVI.pdf</strong>). Se detectan automáticamente propios, escalas reales, infantes y tránsitos.
+                            </div>
+                            <div>
+                                <input
+                                    type="file"
+                                    wire:model="pdfFiles"
+                                    accept=".pdf,application/pdf"
+                                    multiple
+                                    class="rp-imp-file-input"
+                                />
+                            </div>
+                            <div wire:loading wire:target="pdfFiles,analyzeUploadedPdfs" class="rp-kpi-sub" style="margin-top: 10px; font-weight: 700;">
+                                Analizando PDFs y calculando vista previa...
+                            </div>
+                        </div>
+                    @else
+                        @php
+                            $t = $pdfPreview['totals'];
+                            $willProcess = $t['new'] + ($overwriteExisting ? $t['exists'] : 0);
+                        @endphp
+
+                        {{-- Resumen rápido de la vista previa --}}
+                        <div class="rp-imp-summary">
+                            <div class="rp-imp-stat">
+                                <div class="rp-imp-stat-lbl">Vuelos detectados</div>
+                                <div class="rp-imp-stat-val">{{ $t['valid'] }} <span class="rp-kpi-sub">({{ $t['new'] }} nuevos · {{ $t['exists'] }} ya en BD)</span></div>
+                            </div>
+                            <div class="rp-imp-stat">
+                                <div class="rp-imp-stat-lbl">Pasajeros Propios</div>
+                                <div class="rp-imp-stat-val">{{ number_format($t['propios']) }} <span class="rp-kpi-sub">({{ $t['inf_propios'] }} INF)</span></div>
+                            </div>
+                            <div class="rp-imp-stat">
+                                <div class="rp-imp-stat-lbl">Tránsito (sentado)</div>
+                                <div class="rp-imp-stat-val">{{ number_format($t['transito']) }}</div>
+                            </div>
+                            <div class="rp-imp-stat">
+                                <div class="rp-imp-stat-lbl">Ocupación Estimada</div>
+                                <div class="rp-imp-stat-val">{{ number_format($t['ocupacion_pct'], 1) }}% <span class="rp-kpi-sub">({{ $t['asientos'] }}/{{ $t['capacidad'] }})</span></div>
+                            </div>
+                            <div class="rp-imp-stat">
+                                <div class="rp-imp-stat-lbl">Ingreso Estimado</div>
+                                <div class="rp-imp-stat-val rp-imp-money">Bs. {{ number_format($t['ingreso'], 2) }}</div>
+                            </div>
+                        </div>
+
+                        {{-- Errores de lectura --}}
+                        @if(!empty($pdfPreview['errors']))
+                            <div class="rp-imp-alert-err">
+                                <strong>Errores detectados ({{ count($pdfPreview['errors']) }}):</strong>
+                                <ul>
+                                    @foreach($pdfPreview['errors'] as $err)
+                                        <li>{{ $err }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        {{-- Advertencias (duplicados, fecha distinta, sin tarifa, líneas no leídas) --}}
+                        @if(!empty($pdfPreview['warnings']))
+                            <div class="rp-imp-alert-warn">
+                                <strong>Observaciones antes de importar ({{ count($pdfPreview['warnings']) }}):</strong>
+                                <ul>
+                                    @foreach($pdfPreview['warnings'] as $warn)
+                                        <li>{{ $warn }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        {{-- Tabla de Vista Previa por Vuelo --}}
+                        <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+                            <table class="rp-table">
+                                <thead>
+                                    <tr>
+                                        <th>Estado</th>
+                                        <th>Vuelo / Fecha</th>
+                                        <th>Tramo Físico</th>
+                                        <th>Pasajeros Propios (desglose)</th>
+                                        <th>Tránsito</th>
+                                        <th style="text-align: right;">Asientos / 70</th>
+                                        <th style="text-align: right;">Ingreso Est.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($pdfPreview['flights'] as $fl)
+                                        <tr>
+                                            <td>
+                                                @if($fl['status'] === 'new')
+                                                    <span class="rp-badge rp-badge-new">Nuevo</span>
+                                                @elseif($fl['status'] === 'exists')
+                                                    <span class="rp-badge rp-badge-exists">Ya existe</span>
+                                                    <span class="rp-sub-detail">en BD: {{ $fl['existing_pax'] }} pax</span>
+                                                @elseif($fl['status'] === 'duplicate')
+                                                    <span class="rp-badge rp-badge-dup">Duplicado</span>
+                                                @else
+                                                    <span class="rp-badge rp-badge-err">Error</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <span class="rp-flight-num">{{ $fl['vuelo'] }}</span>
+                                                <span class="rp-flight-time">
+                                                    {{ $fl['fecha'] ? \Carbon\Carbon::parse($fl['fecha'])->format('d/m/Y') : '—' }}
+                                                    {{ $fl['hora'] ? substr($fl['hora'], 0, 5) : '' }}
+                                                </span>
+                                                <span class="rp-sub-detail">{{ $fl['archivo'] }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="rp-tramo">{{ $fl['tramo'] }}</span>
+                                            </td>
+                                            <td>
+                                                @if($fl['status'] === 'error')
+                                                    <span class="rp-abordo-warn" style="font-size: 12px;">{{ $fl['error'] }}</span>
+                                                @else
+                                                    <strong class="rp-flight-num">{{ $fl['propios_count'] }}</strong>
+                                                    @if(!empty($fl['desglose']))
+                                                        <span class="rp-sub-detail">
+                                                            ({{ collect($fl['desglose'])->map(fn ($d) => "{$d['pax']} {$d['label']}" . (!$d['es_directo'] && $d['via'] !== 'DIRECTO' ? " [{$d['via']}]" : ''))->implode(' · ') }})
+                                                        </span>
+                                                    @endif
+                                                    @if(!empty($fl['unparsed']))
+                                                        <span class="rp-abordo-warn" style="display: block; font-size: 11px; margin-top: 4px;">
+                                                            {{ count($fl['unparsed']) }} línea(s) sin interpretar: {{ implode(' | ', array_slice($fl['unparsed'], 0, 2)) }}
+                                                        </span>
+                                                    @endif
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if($fl['transito_seated'] > 0)
+                                                    <span class="rp-transito-num">{{ $fl['transito_seated'] }}</span>
+                                                    @if($fl['detalle_transito'])
+                                                        <span class="rp-sub-detail">({{ $fl['detalle_transito'] }})</span>
+                                                    @endif
+                                                @else
+                                                    <span class="rp-sub-detail" style="margin-top: 0;">0</span>
+                                                @endif
+                                                @if($fl['inf_transito'] > 0)
+                                                    <span class="rp-sub-detail">+{{ $fl['inf_transito'] }} INF tr.</span>
+                                                @endif
+                                            </td>
+                                            <td style="text-align: right; white-space: nowrap;">
+                                                <span class="{{ $fl['asientos_ocupados'] > 70 ? 'rp-abordo-warn' : 'rp-abordo-ok' }}">
+                                                    {{ $fl['asientos_ocupados'] }} / 70 ({{ number_format($fl['ocupacion_pct'], 1) }}%)
+                                                </span>
+                                                @if($fl['inf_propios'] > 0)
+                                                    <span class="rp-sub-detail">+{{ $fl['inf_propios'] }} INF</span>
+                                                @endif
+                                            </td>
+                                            <td style="text-align: right; white-space: nowrap;">
+                                                <span class="rp-imp-money">Bs. {{ number_format($fl['ingreso_estimado'], 2) }}</span>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {{-- Acciones de confirmación --}}
+                        <div class="rp-imp-actions">
+                            <div>
+                                @if($t['exists'] > 0)
+                                    <label class="rp-imp-checkbox-lbl">
+                                        <input type="checkbox" wire:model.live="overwriteExisting" />
+                                        Reemplazar {{ $t['exists'] }} vuelo(s) ya existentes en esa fecha (se conserva el combustible vinculado)
+                                    </label>
+                                @else
+                                    <span class="rp-kpi-sub">
+                                        Todos los vuelos son nuevos y están listos para importar.
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" wire:click="resetPdfSelection" class="rp-btn-nav">
+                                    Elegir otros PDFs
+                                </button>
+                                <button type="button" wire:click="closePdfImporter" class="rp-btn-nav">
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="button"
+                                    wire:click="confirmPdfImport"
+                                    wire:loading.attr="disabled"
+                                    @if($willProcess === 0) disabled @endif
+                                    class="rp-imp-btn-confirm"
+                                >
+                                    <span wire:loading.remove wire:target="confirmPdfImport">
+                                        Confirmar e importar ({{ $willProcess }} {{ $willProcess === 1 ? 'vuelo' : 'vuelos' }})
+                                    </span>
+                                    <span wire:loading wire:target="confirmPdfImport">
+                                        Importando...
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             {{-- 4 KPIs del Día --}}
             <div class="rp-kpis">
@@ -606,7 +1059,12 @@
                 <div class="rp-card rp-kpi">
                     <div class="rp-kpi-val rp-kpi-green">{{ number_format($ocupacionGlobal, 1) }}%</div>
                     <div class="rp-kpi-title">Ocupación Total</div>
-                    <div class="rp-kpi-sub">{{ number_format($totABordo) }} / {{ number_format($capacidadDia) }} asientos ocupados</div>
+                    <div class="rp-kpi-sub">
+                        {{ number_format($totABordo) }} / {{ number_format($capacidadDia) }} asientos ocupados
+                        @if(($totInfantes ?? 0) > 0)
+                            · +{{ $totInfantes }} INF
+                        @endif
+                    </div>
                 </div>
             </div>
 
@@ -627,8 +1085,8 @@
                                     <span class="rp-th-sub">Origen ≠ Vuelo · 0 ingreso extra</span>
                                 </th>
                                 <th style="text-align: right;">
-                                    Total a Bordo
-                                    <span class="rp-th-sub">Ocupación real (base 70)</span>
+                                    Asientos Ocupados
+                                    <span class="rp-th-sub">Sin INF · base 70 asientos</span>
                                 </th>
                                 <th style="text-align: right;">Categorías</th>
                             </tr>
@@ -671,6 +1129,9 @@
                                         <span class="{{ $fila['a_bordo'] > 70 ? 'rp-abordo-warn' : 'rp-abordo-ok' }}">
                                             {{ $fila['a_bordo'] }} / 70 ({{ number_format($fila['ocupacion_pct'], 1) }}%)
                                         </span>
+                                        @if(($fila['infantes'] ?? 0) > 0)
+                                            <span class="rp-sub-detail">+{{ $fila['infantes'] }} INF (regazo)</span>
+                                        @endif
                                     </td>
 
                                     <td style="text-align: right;">
@@ -705,6 +1166,11 @@
                                     <td>{{ number_format($totTransito) }} tránsitos</td>
                                     <td style="text-align: right; white-space: nowrap;">
                                         {{ number_format($totABordo) }} / {{ number_format($capacidadDia) }} ({{ number_format($ocupacionGlobal, 1) }}%)
+                                        @if(($totInfantes ?? 0) > 0)
+                                            <span style="display:block; font-size: 11px; font-weight: 500; opacity: 0.9;">
+                                                +{{ $totInfantes }} INF (sin asiento)
+                                            </span>
+                                        @endif
                                     </td>
                                     <td></td>
                                 </tr>

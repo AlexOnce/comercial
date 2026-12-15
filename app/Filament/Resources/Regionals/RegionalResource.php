@@ -24,6 +24,8 @@ class RegionalResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Servicios SAT';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
     protected static ?string $recordTitleAttribute = 'name';

@@ -176,7 +176,9 @@ class MovimientoPasajeros extends Page
             foreach ($vuelo->detalleVueloPasajeros as $det) {
                 $rutaTarifaId = $det->ruta_comercial_id ?? $vuelo->ruta_id;
                 $keyTarifa = "{$rutaTarifaId}-{$det->clase_tarifaria_id}-{$det->tipo_pasajero_id}";
-                $precioBoleto = $tarifasMap[$keyTarifa] ?? 0;
+                $precioBoleto = $det->precio_unitario !== null
+                    ? floatval($det->precio_unitario)
+                    : ($tarifasMap[$keyTarifa] ?? 0);
                 $codigoTipo = $det->tipoPasajero ? trim(strtoupper($det->tipoPasajero->codigo)) : '';
                 $esInfante = ($codigoTipo === 'INF');
                 $precioSinDua = $precioBoleto;

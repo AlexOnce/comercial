@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SatTarifaService;
 use Illuminate\Database\Eloquent\Model;
 
 class RegistroServicioSatDetalle extends Model
@@ -17,6 +18,7 @@ class RegistroServicioSatDetalle extends Model
         'total_amount',
         'service_observations',
         'currency',
+        'tipo_cambio_aplicado',
         'amount_usd',
         'amount_bob',
         'amount_usd_nacional',
@@ -28,8 +30,9 @@ class RegistroServicioSatDetalle extends Model
     protected $casts = [
         'quantity' => 'decimal:2',
         'importe_internacional' => 'decimal:2',
-        'unit_price' => 'decimal:2',
+        'unit_price' => 'decimal:4',
         'total_amount' => 'decimal:2',
+        'tipo_cambio_aplicado' => 'decimal:4',
         'amount_usd' => 'decimal:2',
         'amount_bob' => 'decimal:2',
         'amount_usd_nacional' => 'decimal:2',
@@ -51,51 +54,75 @@ class RegistroServicioSatDetalle extends Model
 
     protected static function booted()
     {
-        static::saving(function ($detalle) {
-            $service = \App\Models\Service::find($detalle->service_id);
-            $currency = $service && $service->currency ? $service->currency : 'USD';
+        static::saving(function (self $detalle) {
+            $parent = $detalle->registro ?? RegistroServicioSat::find($detalle->registro_servicios_sat_id);
+
+            // 1. Resolver tarifa regional solo si no fue especificada explícitamente
+            $tarifa = ($parent && $parent->regional_id && $detalle->service_id)
+                ? SatTarifaService::resolveTarifa((int) $parent->regional_id, (int) $detalle->service_id)
+                : null;
+
+            $currency = in_array($detalle->currency, ['USD', 'BOB'], true)
+                ? $detalle->currency
+                : ($tarifa['currency'] ?? (Service::find($detalle->service_id)?->currency ?: 'USD'));
             $detalle->currency = $currency;
 
-            $parent = $detalle->registro;
-            $tipoCambio = $parent && $parent->tipo_cambio
-                ? floatval($parent->tipo_cambio)
-                : floatval(\App\Models\Configuracion::getVal('tipo_cambio_dolar', 6.9600));
+            if ($detalle->unit_price === null) {
+                $detalle->unit_price = $tarifa['unit_price'] ?? (Service::find($detalle->service_id)?->unit_value ?? 0);
+            }
 
-            // 1. Calcular Nacional (respetando importe manual directo si fue provisto)
-            if ($detalle->amount_bob_nacional !== null && floatval($detalle->amount_bob_nacional) > 0 && (floatval($detalle->unit_price) == 0 || $detalle->isDirty('amount_bob_nacional'))) {
-                $baseAmountBOB = floatval($detalle->amount_bob_nacional);
-                $detalle->amount_bob_nacional = round($baseAmountBOB, 2);
-                $detalle->amount_usd_nacional = $tipoCambio > 0 ? round($baseAmountBOB / $tipoCambio, 2) : 0;
-            } elseif ($detalle->amount_usd_nacional !== null && floatval($detalle->amount_usd_nacional) > 0 && (floatval($detalle->unit_price) == 0 || $detalle->isDirty('amount_usd_nacional'))) {
-                $baseAmountUSD = floatval($detalle->amount_usd_nacional);
-                $detalle->amount_usd_nacional = round($baseAmountUSD, 2);
-                $detalle->amount_bob_nacional = round($baseAmountUSD * $tipoCambio, 2);
+            // 2. Congelar tipo de cambio diario aplicado
+            if ($detalle->tipo_cambio_aplicado !== null && floatval($detalle->tipo_cambio_aplicado) > 0) {
+                $tipoCambio = floatval($detalle->tipo_cambio_aplicado);
+            } elseif ($parent && floatval($parent->tipo_cambio) > 0) {
+                $tipoCambio = floatval($parent->tipo_cambio);
             } else {
-                $baseAmountNac = floatval($detalle->quantity) * floatval($detalle->unit_price);
-                if ($currency === 'USD') {
-                    $detalle->amount_usd_nacional = round($baseAmountNac, 2);
-                    $detalle->amount_bob_nacional = round($baseAmountNac * $tipoCambio, 2);
+                $tipoCambio = SatTarifaService::getTipoCambioForDate($parent?->fecha?->format('Y-m-d'));
+            }
+            $detalle->tipo_cambio_aplicado = round($tipoCambio, 4);
+
+            // 3. Prioridad absoluta al importe directo en Bs. (sin re-multiplicar para evitar errores de decimales)
+            $hasExplicitBob = $detalle->amount_bob_nacional !== null
+                && $detalle->isDirty('amount_bob_nacional');
+            $hasExplicitUsd = $detalle->amount_usd_nacional !== null
+                && $detalle->isDirty('amount_usd_nacional');
+
+            if ($hasExplicitBob) {
+                $bobNac = round(floatval($detalle->amount_bob_nacional), 2);
+                $detalle->amount_bob_nacional = $bobNac;
+                if ($hasExplicitUsd) {
+                    $detalle->amount_usd_nacional = round(floatval($detalle->amount_usd_nacional), 2);
                 } else {
-                    $detalle->amount_bob_nacional = round($baseAmountNac, 2);
-                    $detalle->amount_usd_nacional = round($baseAmountNac / $tipoCambio, 2);
+                    $detalle->amount_usd_nacional = $tipoCambio > 0 ? round($bobNac / $tipoCambio, 2) : 0.00;
+                }
+            } elseif ($hasExplicitUsd) {
+                $usdNac = round(floatval($detalle->amount_usd_nacional), 2);
+                $detalle->amount_usd_nacional = $usdNac;
+                $detalle->amount_bob_nacional = round($usdNac * $tipoCambio, 2);
+            } else {
+                // Fallback si se creó por código sin pasar monto directo
+                $baseNac = floatval($detalle->quantity) * floatval($detalle->unit_price);
+                if ($currency === 'USD') {
+                    $detalle->amount_usd_nacional = round($baseNac, 2);
+                    $detalle->amount_bob_nacional = round($baseNac * $tipoCambio, 2);
+                } else {
+                    $detalle->amount_bob_nacional = round($baseNac, 2);
+                    $detalle->amount_usd_nacional = $tipoCambio > 0 ? round($baseNac / $tipoCambio, 2) : 0.00;
                 }
             }
 
-            // 2. Calcular Internacional (el importe internacional se ingresa siempre en Bolivianos BOB)
-            $baseAmountIntBOB = floatval($detalle->importe_internacional ?? 0);
-            $detalle->amount_bob_internacional = round($baseAmountIntBOB, 2);
-            $detalle->amount_usd_internacional = $tipoCambio > 0 ? round($baseAmountIntBOB / $tipoCambio, 2) : 0;
+            // 4. Internacional (siempre en Bolivianos exactos)
+            $bobInt = round(floatval($detalle->importe_internacional ?? 0), 2);
+            $detalle->amount_bob_internacional = $bobInt;
+            $detalle->amount_usd_internacional = $tipoCambio > 0 ? round($bobInt / $tipoCambio, 2) : 0.00;
 
-            // 3. Guardar montos combinados totales en campos originales para compatibilidad
-            $detalle->amount_usd = $detalle->amount_usd_nacional + $detalle->amount_usd_internacional;
-            $detalle->amount_bob = $detalle->amount_bob_nacional + $detalle->amount_bob_internacional;
+            // 5. Suma pura en centavos enteros (sin deriva de punto flotante)
+            $bobCents = (int) round($detalle->amount_bob_nacional * 100) + (int) round($detalle->amount_bob_internacional * 100);
+            $usdCents = (int) round($detalle->amount_usd_nacional * 100) + (int) round($detalle->amount_usd_internacional * 100);
 
-            // total_amount es la suma de los montos totales facturados en la moneda del servicio
-            if ($currency === 'USD') {
-                $detalle->total_amount = round($detalle->amount_usd_nacional + $detalle->amount_usd_internacional, 2);
-            } else {
-                $detalle->total_amount = round($detalle->amount_bob_nacional + $baseAmountIntBOB, 2);
-            }
+            $detalle->amount_bob = round($bobCents / 100, 2);
+            $detalle->amount_usd = round($usdCents / 100, 2);
+            $detalle->total_amount = $currency === 'USD' ? $detalle->amount_usd : $detalle->amount_bob;
         });
     }
 }

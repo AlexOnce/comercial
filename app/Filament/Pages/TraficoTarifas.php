@@ -167,13 +167,14 @@ class TraficoTarifas extends Page
                 $rutaLabel = $first && $first->ruta ? $first->ruta->ruta_completa : 'Sin Ruta';
                 $flightsCount = $items->count();
                 $totalPaxRoute = $items->sum('total_pax');
+                $asientosRoute = $items->sum(fn ($v) => $v->asientos_ocupados);
 
                 return [
                     'ruta_label' => $rutaLabel,
                     'flights_count' => $flightsCount,
                     'total_pax' => $totalPaxRoute,
                     'avg_pax' => $flightsCount > 0 ? round($totalPaxRoute / $flightsCount, 1) : 0,
-                    'factor_ocupacion' => $flightsCount > 0 ? round(($totalPaxRoute / ($flightsCount * 70)) * 100, 1) : 0,
+                    'factor_ocupacion' => $flightsCount > 0 ? round(($asientosRoute / ($flightsCount * 70)) * 100, 1) : 0,
                 ];
             })
             ->sortByDesc('total_pax')
@@ -265,8 +266,8 @@ class TraficoTarifas extends Page
         );
 
         $excludedRouteIds = Ruta::getExcludedOccupancyRouteIds();
-        $occupancyVuelos = $vuelos->reject(fn($v) => in_array($v->ruta_id, $excludedRouteIds));
-        $occupancyPax = $occupancyVuelos->sum('total_pax');
+        $occupancyVuelos = $vuelos->reject(fn($v) => $v->es_conexion_virtual || in_array($v->ruta_id, $excludedRouteIds));
+        $occupancyPax = $occupancyVuelos->sum(fn($v) => $v->asientos_ocupados);
         $occupancyFlightsCount = $occupancyVuelos->count();
         $totalOccupancy = $occupancyFlightsCount > 0 ? round(($occupancyPax / ($occupancyFlightsCount * 70)) * 100, 1) : 0;
 

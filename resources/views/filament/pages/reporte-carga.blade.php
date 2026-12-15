@@ -416,7 +416,7 @@
         <table class="report-table">
             <thead>
                 <tr>
-                    <th rowspan="2" style="text-align: left; padding-left: 1.25rem; vertical-align: middle; min-width: 130px;">Ruta</th>
+                    <th rowspan="2" style="text-align: left; padding-left: 1.25rem; vertical-align: middle; min-width: 130px;">Origen → Destino</th>
                     @foreach($months as $num => $name)
                         <th colspan="2" style="border-bottom: 1px solid #475569;">{{ strtoupper($name) }}</th>
                     @endforeach
@@ -435,7 +435,7 @@
                 @forelse($matrix as $row)
                     <tr>
                         <td style="text-align: left; padding-left: 1.25rem;" class="font-bold text-gray-900 dark:text-white">
-                            {{ $row['ruta']->ruta_completa }}
+                            {{ $row['label'] }}
                         </td>
                         @foreach($months as $num => $name)
                             <td class="font-mono text-gray-600 dark:text-gray-400">

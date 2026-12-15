@@ -956,7 +956,7 @@
                         <th style="text-align: left; padding-left: 1.25rem;">Tramo Físico</th>
                         <th style="text-align: left;">Pasajeros Propios</th>
                         <th>En Tránsito</th>
-                        <th>Total a Bordo</th>
+                        <th>Asientos Ocupados</th>
                         <th>Factor Ocupación (%)</th>
                     </tr>
                 </thead>
@@ -994,7 +994,12 @@
                                     <span class="text-gray-400">0</span>
                                 @endif
                             </td>
-                            <td class="font-bold">{{ $vuelo['total_pax'] }} / 70</td>
+                            <td class="font-bold">
+                                {{ $vuelo['total_pax'] }} / 70
+                                @if(($vuelo['infantes'] ?? 0) > 0)
+                                    <span class="block text-[11px] font-normal text-gray-500 dark:text-gray-400">+{{ $vuelo['infantes'] }} INF</span>
+                                @endif
+                            </td>
                             <td class="font-bold {{ $rowOccColor }}">{{ $vuelo['factor_ocupacion'] }}%</td>
                         </tr>
                     @empty

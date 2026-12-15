@@ -21,11 +21,19 @@ class CargaForm
                         Grid::make(2)
                             ->schema([
                                 Select::make('ruta_id')
-                                    ->label('Ruta de Vuelo')
-                                    ->relationship('ruta', 'origen')
-                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->origen} ➝ {$record->destino}" . ($record->via ? " ({$record->via})" : ''))
+                                    ->label('Origen → Destino')
+                                    ->options(function () {
+                                        return \App\Filament\Resources\Cargas\Pages\ListCargas::getUniqueCargoRutas()
+                                            ->mapWithKeys(function ($r) {
+                                                $ori = strtoupper((string) $r->origen);
+                                                $dst = strtoupper((string) $r->destino);
+                                                $oriCity = \App\Filament\Resources\Cargas\Pages\ListCargas::$cityNames[$ori] ?? $ori;
+                                                $dstCity = \App\Filament\Resources\Cargas\Pages\ListCargas::$cityNames[$dst] ?? $dst;
+                                                return [$r->id => "{$ori} → {$dst} · {$oriCity} → {$dstCity}"];
+                                            })
+                                            ->toArray();
+                                    })
                                     ->searchable()
-                                    ->preload()
                                     ->required()
                                     ->unique(
                                         table: 'cargas',

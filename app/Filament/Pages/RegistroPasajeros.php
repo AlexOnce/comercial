@@ -8,14 +8,17 @@ use App\Models\Ruta;
 use App\Models\Tarifa;
 use App\Models\TipoPasajero;
 use App\Models\Vuelo;
+use App\Services\PasajerosPdfImporter;
 use Carbon\Carbon;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
+use Livewire\WithFileUploads;
 
 class RegistroPasajeros extends Page
 {
+    use WithFileUploads;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
     protected string $view = 'filament.pages.registro-pasajeros';
     protected static ?string $slug = 'registro-pasajeros';
@@ -49,6 +52,12 @@ class RegistroPasajeros extends Page
 
     public int $paxTransito = 0;
     public string $detalleTransito = '';
+
+    // Importador diario de PDFs de pases de abordar
+    public bool $showPdfImporter = false;
+    public array $pdfFiles = [];
+    public ?array $pdfPreview = null;
+    public bool $overwriteExisting = false;
 
     public function mount(): void
     {
@@ -177,6 +186,14 @@ class RegistroPasajeros extends Page
             }
             $key = "{$det->clase_tarifaria_id}-{$det->tipo_pasajero_id}";
             $this->cantidadesPorRuta[$rId][$key] = (int) ($this->cantidadesPorRuta[$rId][$key] ?? 0) + (int) $det->cantidad;
+
+            // Si el detalle ya tiene precio_unitario congelado, mostrar ese precio histórico en la vista previa
+            if ($det->precio_unitario !== null) {
+                if (!isset($this->tarifasPorRuta[$rId])) {
+                    $this->tarifasPorRuta[$rId] = [];
+                }
+                $this->tarifasPorRuta[$rId][$key] = floatval($det->precio_unitario);
+            }
         }
 
         $this->activeRutaId = $vuelo->ruta_id
@@ -193,6 +210,141 @@ class RegistroPasajeros extends Page
         $this->rutasDisponibles = [];
         $this->paxTransito = 0;
         $this->detalleTransito = '';
+    }
+
+    public function openPdfImporter(): void
+    {
+        if (!$this->canEditPasajeros()) {
+            return;
+        }
+        $this->closeFlight();
+        $this->showPdfImporter = true;
+        $this->pdfFiles = [];
+        $this->pdfPreview = null;
+        $this->overwriteExisting = false;
+    }
+
+    public function closePdfImporter(): void
+    {
+        $this->showPdfImporter = false;
+        $this->pdfFiles = [];
+        $this->pdfPreview = null;
+        $this->overwriteExisting = false;
+    }
+
+    public function resetPdfSelection(): void
+    {
+        $this->pdfFiles = [];
+        $this->pdfPreview = null;
+        $this->overwriteExisting = false;
+    }
+
+    public function updatedPdfFiles(): void
+    {
+        $this->analyzeUploadedPdfs();
+    }
+
+    public function analyzeUploadedPdfs(): void
+    {
+        if (!$this->canEditPasajeros()) {
+            return;
+        }
+
+        if (empty($this->pdfFiles)) {
+            $this->pdfPreview = null;
+            return;
+        }
+
+        $files = [];
+        foreach ($this->pdfFiles as $uploaded) {
+            if (!is_object($uploaded) || !method_exists($uploaded, 'getRealPath')) {
+                continue;
+            }
+            $origName = method_exists($uploaded, 'getClientOriginalName')
+                ? (string) $uploaded->getClientOriginalName()
+                : basename((string) $uploaded->getRealPath());
+
+            if (strtolower((string) pathinfo($origName, PATHINFO_EXTENSION)) !== 'pdf') {
+                Notification::make()
+                    ->title('Archivo ignorado')
+                    ->body("\"{$origName}\" no es un archivo PDF.")
+                    ->warning()
+                    ->send();
+                continue;
+            }
+
+            $files[] = [
+                'path' => (string) $uploaded->getRealPath(),
+                'name' => $origName,
+            ];
+        }
+
+        if (empty($files)) {
+            $this->pdfPreview = null;
+            return;
+        }
+
+        $this->pdfPreview = app(PasajerosPdfImporter::class)->previewDay(
+            $files,
+            $this->selectedDate ?: null
+        );
+    }
+
+    public function confirmPdfImport(): void
+    {
+        if (!$this->canEditPasajeros()) {
+            Notification::make()
+                ->title('Sin permisos')
+                ->body('Tu usuario tiene acceso de solo lectura.')
+                ->danger()
+                ->send();
+            return;
+        }
+
+        if (empty($this->pdfPreview)) {
+            return;
+        }
+
+        $result = app(PasajerosPdfImporter::class)->importPreview(
+            $this->pdfPreview,
+            $this->overwriteExisting
+        );
+
+        if (!empty($result['target_date'])) {
+            $this->selectedDate = $result['target_date'];
+        }
+
+        $this->closePdfImporter();
+
+        if ($result['created'] === 0 && $result['updated'] === 0) {
+            Notification::make()
+                ->title('Sin vuelos importados')
+                ->body("Se omitieron {$result['skipped']} archivo(s). Activa \"Reemplazar vuelos ya existentes\" si deseas sobreescribir vuelos cargados.")
+                ->warning()
+                ->send();
+            return;
+        }
+
+        $parts = [];
+        if ($result['created'] > 0) {
+            $parts[] = "{$result['created']} creado(s)";
+        }
+        if ($result['updated'] > 0) {
+            $parts[] = "{$result['updated']} actualizado(s)";
+        }
+        if ($result['skipped'] > 0) {
+            $parts[] = "{$result['skipped']} omitido(s)";
+        }
+
+        Notification::make()
+            ->title('Importación de PDFs completada')
+            ->body(implode(' · ', $parts)
+                . " | Propios: {$result['total_propios']}"
+                . ($result['total_infantes'] > 0 ? " ({$result['total_infantes']} INF)" : '')
+                . " · Tránsito: {$result['total_transito']}"
+                . ' · Ingreso: Bs. ' . number_format($result['total_ingreso'], 2))
+            ->success()
+            ->send();
     }
 
     public function setActiveRuta(int $rutaId): void
@@ -224,6 +376,15 @@ class RegistroPasajeros extends Page
         $detalleTransito = trim($this->detalleTransito) !== '' ? trim($this->detalleTransito) : null;
 
         DB::transaction(function () use ($vuelo, $paxTransito, $detalleTransito) {
+            // Preservar precios unitarios congelados de filas ya existentes al editar un vuelo histórico
+            $frozenPrices = [];
+            foreach (DetalleVueloPasajero::where('vuelo_id', $vuelo->id)->get() as $existingDet) {
+                if ($existingDet->precio_unitario !== null) {
+                    $rExisting = (int) ($existingDet->ruta_comercial_id ?? $vuelo->ruta_id);
+                    $frozenPrices["{$rExisting}-{$existingDet->clase_tarifaria_id}-{$existingDet->tipo_pasajero_id}"] = floatval($existingDet->precio_unitario);
+                }
+            }
+
             DetalleVueloPasajero::where('vuelo_id', $vuelo->id)->delete();
 
             foreach ($this->cantidadesPorRuta as $rutaId => $items) {
@@ -239,12 +400,18 @@ class RegistroPasajeros extends Page
                     if (count($parts) !== 2) {
                         continue;
                     }
+                    $rIdInt = (int) $rutaId;
+                    $cIdInt = (int) $parts[0];
+                    $tIdInt = (int) $parts[1];
+                    $fKey = "{$rIdInt}-{$cIdInt}-{$tIdInt}";
+
                     DetalleVueloPasajero::create([
                         'vuelo_id' => $vuelo->id,
-                        'ruta_comercial_id' => (int) $rutaId,
-                        'clase_tarifaria_id' => (int) $parts[0],
-                        'tipo_pasajero_id' => (int) $parts[1],
+                        'ruta_comercial_id' => $rIdInt,
+                        'clase_tarifaria_id' => $cIdInt,
+                        'tipo_pasajero_id' => $tIdInt,
                         'cantidad' => $qty,
+                        'precio_unitario' => $frozenPrices[$fKey] ?? null,
                     ]);
                 }
             }
@@ -259,12 +426,13 @@ class RegistroPasajeros extends Page
         });
 
         $vuelo->refresh();
-        $aBordo = $vuelo->pax_a_bordo;
-        $ocup = round(($aBordo / 70) * 100, 1);
+        $asientos = $vuelo->asientos_ocupados;
+        $infantes = (int) ($vuelo->pax_infantes ?? 0);
+        $ocup = round(($asientos / 70) * 100, 1);
 
         Notification::make()
             ->title("Vuelo {$vuelo->numero_vuelo} guardado")
-            ->body("Propios: {$vuelo->total_pax} PAX · Tránsito: {$vuelo->pax_transito} · Total a bordo: {$aBordo}/70 ({$ocup}%) · Ingreso: Bs. " . number_format(floatval($vuelo->ingreso_total), 2))
+            ->body("Propios: {$vuelo->total_pax} PAX" . ($infantes > 0 ? " ({$infantes} INF)" : '') . " · Tránsito: {$vuelo->pax_transito} · Asientos: {$asientos}/70 ({$ocup}%) · Ingreso: Bs. " . number_format(floatval($vuelo->ingreso_total), 2))
             ->success()
             ->send();
 
@@ -295,6 +463,7 @@ class RegistroPasajeros extends Page
         $filasDia = [];
         $totVuelos = 0;
         $totPropios = 0;
+        $totInfantes = 0;
         $totTransito = 0;
         $totABordo = 0;
         $totIngreso = 0.0;
@@ -310,14 +479,16 @@ class RegistroPasajeros extends Page
 
             $desglose = $v->getDesglosePropioPorRuta();
             $propios = (int) ($v->total_pax ?? 0);
+            $infantes = (int) ($v->pax_infantes ?? 0);
             $transito = (int) ($v->pax_transito ?? 0);
-            $aBordo = $propios + $transito;
-            $ocupPct = round(($aBordo / 70) * 100, 1);
+            $asientos = $v->asientos_ocupados;
+            $ocupPct = round(($asientos / 70) * 100, 1);
 
             $totVuelos++;
             $totPropios += $propios;
+            $totInfantes += $infantes;
             $totTransito += $transito;
-            $totABordo += $aBordo;
+            $totABordo += $asientos;
             $totIngreso += floatval($v->ingreso_total ?? 0);
 
             $filasDia[] = [
@@ -326,10 +497,11 @@ class RegistroPasajeros extends Page
                 'hora' => $v->hora_despegue ? Carbon::parse($v->hora_despegue)->format('H:i') : '—',
                 'tramo' => $tramo,
                 'propios' => $propios,
+                'infantes' => $infantes,
                 'desglose' => $desglose,
                 'transito' => $transito,
                 'detalle_transito' => $v->detalle_transito,
-                'a_bordo' => $aBordo,
+                'a_bordo' => $asientos,
                 'ocupacion_pct' => $ocupPct,
                 'ingreso_total' => floatval($v->ingreso_total ?? 0),
                 'tiene_detalles' => $v->detalleVueloPasajeros->isNotEmpty(),
@@ -356,6 +528,7 @@ class RegistroPasajeros extends Page
             'filasDia' => $filasDia,
             'totVuelos' => $totVuelos,
             'totPropios' => $totPropios,
+            'totInfantes' => $totInfantes,
             'totTransito' => $totTransito,
             'totABordo' => $totABordo,
             'capacidadDia' => $capacidadDia,

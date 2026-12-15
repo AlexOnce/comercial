@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\Regional;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ class SatStatsOverview extends StatsOverviewWidget
 
     public function getHeading(): ?string
     {
-        $lastDate = \Illuminate\Support\Facades\DB::table('registro_servicios_sat')->max('fecha');
+        $lastDate = DB::table('registro_servicios_sat')->max('fecha');
         $dateStr = $lastDate ? \Carbon\Carbon::parse($lastDate)->format('d/m/Y') : 'N/A';
         return 'Servicios SAT - Datos consolidados hasta el ' . $dateStr;
     }
@@ -24,37 +25,29 @@ class SatStatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $regionalsList = [
-            1 => ['name' => 'EL ALTO'],
-            2 => ['name' => 'COBIJA'],
-            3 => ['name' => 'COCHABAMBA'],
-            4 => ['name' => 'SANTA CRUZ'],
-        ];
+        $regionals = Regional::orderBy('id')->get();
 
         $satRegionalStats = [];
-        $totalSatCostBOB = 0;
-        $totalSatCostUSD = 0;
+        $totalSatCostBOB = 0.0;
 
-        foreach ($regionalsList as $rId => $rData) {
+        foreach ($regionals as $reg) {
             $satCostBOB = floatval(
                 DB::table('registro_servicios_sat_detalles')
                     ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
-                    ->where('registro_servicios_sat.regional_id', $rId)
+                    ->where('registro_servicios_sat.regional_id', $reg->id)
                     ->sum('registro_servicios_sat_detalles.amount_bob')
             );
-            $satCostUSD = floatval(
-                DB::table('registro_servicios_sat_detalles')
-                    ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
-                    ->where('registro_servicios_sat.regional_id', $rId)
-                    ->sum('registro_servicios_sat_detalles.amount_usd')
-            );
+
+            // Mostrar siempre las 4 regionales históricas y cualquier regional nueva que ya tenga movimiento SAT
+            if ($satCostBOB <= 0 && $reg->id > 4) {
+                continue;
+            }
 
             $totalSatCostBOB += $satCostBOB;
-            $totalSatCostUSD += $satCostUSD;
 
             $regTrend = DB::table('registro_servicios_sat_detalles')
                 ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
-                ->where('registro_servicios_sat.regional_id', $rId)
+                ->where('registro_servicios_sat.regional_id', $reg->id)
                 ->selectRaw('registro_servicios_sat.fecha, sum(registro_servicios_sat_detalles.amount_bob) as total')
                 ->groupBy('registro_servicios_sat.fecha')
                 ->orderBy('registro_servicios_sat.fecha', 'desc')
@@ -63,17 +56,18 @@ class SatStatsOverview extends StatsOverviewWidget
                 ->reverse()
                 ->toArray();
 
-            if (empty($regTrend)) $regTrend = [0, 0, 0, 0, 0, 0, 0];
+            if (empty($regTrend)) {
+                $regTrend = [0, 0, 0, 0, 0, 0, 0];
+            }
 
-            $satRegionalStats[] = Stat::make($rData['name'], 'Bs. ' . number_format($satCostBOB, 2))
+            $satRegionalStats[] = Stat::make($reg->name, 'Bs. ' . number_format($satCostBOB, 2))
                 ->description('Servicios acumulados')
                 ->descriptionIcon('heroicon-m-wrench-screwdriver')
                 ->color('danger')
                 ->chart($regTrend)
-                ->url(\App\Filament\Pages\ReporteServicios::getUrl());
+                ->url(\App\Filament\Pages\ReporteServicios::getUrl() . '?regional=' . $reg->id);
         }
 
-        // Add Total Stat
         $totalTrend = DB::table('registro_servicios_sat_detalles')
             ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
             ->selectRaw('registro_servicios_sat.fecha, sum(registro_servicios_sat_detalles.amount_bob) as total')
@@ -83,8 +77,10 @@ class SatStatsOverview extends StatsOverviewWidget
             ->pluck('total')
             ->reverse()
             ->toArray();
-            
-        if (empty($totalTrend)) $totalTrend = [0, 0, 0, 0, 0, 0, 0];
+
+        if (empty($totalTrend)) {
+            $totalTrend = [0, 0, 0, 0, 0, 0, 0];
+        }
 
         $satRegionalStats[] = Stat::make('TOTAL', 'Bs. ' . number_format($totalSatCostBOB, 2))
             ->description('Total servicios consolidados')

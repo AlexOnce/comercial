@@ -60,17 +60,17 @@ class DetalleVueloPasajerosRelationManager extends RelationManager
                     ->label('Recaudación')
                     ->money('BOB')
                     ->state(function ($record) {
-                        $tarifa = \App\Models\Tarifa::where('ruta_id', $record->vuelo->ruta_id)
+                        if ($record->precio_unitario !== null) {
+                            return floatval($record->precio_unitario) * $record->cantidad;
+                        }
+
+                        $rutaId = $record->ruta_comercial_id ?? $record->vuelo?->ruta_id;
+                        $tarifa = \App\Models\Tarifa::where('ruta_id', $rutaId)
                             ->where('clase_tarifaria_id', $record->clase_tarifaria_id)
                             ->where('tipo_pasajero_id', $record->tipo_pasajero_id)
                             ->first();
-                        
-                        if (!$tarifa) {
-                            return 0;
-                        }
 
-                        $precioSinDua = $tarifa->precio_boleto;
-                        return $precioSinDua * $record->cantidad;
+                        return $tarifa ? (floatval($tarifa->precio_boleto) * $record->cantidad) : 0;
                     }),
             ])
             ->filters([

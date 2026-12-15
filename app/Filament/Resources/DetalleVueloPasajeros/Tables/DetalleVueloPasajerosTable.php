@@ -44,38 +44,37 @@ class DetalleVueloPasajerosTable
                     ->label('Recaudación')
                     ->money('BOB')
                     ->state(function ($record) {
-                        $tarifa = \App\Models\Tarifa::where('ruta_id', $record->vuelo->ruta_id)
+                        if ($record->precio_unitario !== null) {
+                            return floatval($record->precio_unitario) * $record->cantidad;
+                        }
+
+                        $rutaId = $record->ruta_comercial_id ?? $record->vuelo?->ruta_id;
+                        $tarifa = \App\Models\Tarifa::where('ruta_id', $rutaId)
                             ->where('clase_tarifaria_id', $record->clase_tarifaria_id)
                             ->where('tipo_pasajero_id', $record->tipo_pasajero_id)
                             ->first();
-                        
-                        if (!$tarifa) {
-                            return 0;
-                        }
 
-                        $precioSinDua = $tarifa->precio_boleto;
-                        return $precioSinDua * $record->cantidad;
+                        return $tarifa ? (floatval($tarifa->precio_boleto) * $record->cantidad) : 0;
                     })
                     ->summarize(\Filament\Tables\Columns\Summarizers\Summarizer::make()
                         ->label('Total Recaudado')
                         ->using(function ($query) {
-                            // Obtenemos los IDs filtrados y luego cargamos los modelos con sus relaciones
                             $ids = $query->pluck('id');
                             return \App\Models\DetalleVueloPasajero::with(['vuelo', 'vuelo.ruta', 'tipoPasajero'])
                                 ->whereIn('id', $ids)
                                 ->get()
                                 ->sum(function ($record) {
-                                    $tarifa = \App\Models\Tarifa::where('ruta_id', $record->vuelo->ruta_id)
+                                    if ($record->precio_unitario !== null) {
+                                        return floatval($record->precio_unitario) * $record->cantidad;
+                                    }
+
+                                    $rutaId = $record->ruta_comercial_id ?? $record->vuelo?->ruta_id;
+                                    $tarifa = \App\Models\Tarifa::where('ruta_id', $rutaId)
                                         ->where('clase_tarifaria_id', $record->clase_tarifaria_id)
                                         ->where('tipo_pasajero_id', $record->tipo_pasajero_id)
                                         ->first();
-                                    
-                                    if (!$tarifa) {
-                                        return 0;
-                                    }
 
-                                    $precioSinDua = $tarifa->precio_boleto;
-                                    return $precioSinDua * $record->cantidad;
+                                    return $tarifa ? (floatval($tarifa->precio_boleto) * $record->cantidad) : 0;
                                 });
                         })),
             ])
@@ -107,13 +106,19 @@ class DetalleVueloPasajerosTable
                             ->required()
                             ->rules([
                                 fn ($record) => function (string $attribute, $value, \Closure $fail) use ($record) {
+                                    // Los infantes (INF) viajan en regazo y no ocupan asiento
+                                    if (strtoupper(trim((string) ($record->tipoPasajero?->codigo ?? ''))) === 'INF') {
+                                        return;
+                                    }
+
                                     $vueloId = $record->vuelo_id;
-                                    $existingTotal = \App\Models\DetalleVueloPasajero::where('vuelo_id', $vueloId)
+                                    $existingSeated = \App\Models\DetalleVueloPasajero::where('vuelo_id', $vueloId)
                                         ->where('id', '!=', $record->id)
+                                        ->whereHas('tipoPasajero', fn ($q) => $q->whereRaw("UPPER(TRIM(codigo)) != 'INF'"))
                                         ->sum('cantidad');
-                                    
-                                    if (($existingTotal + (int) $value) > 70) {
-                                        $fail("Límite excedido. El vuelo ya tiene {$existingTotal} pasajeros registrados, el máximo total permitido es 70.");
+
+                                    if (($existingSeated + (int) $value) > 70) {
+                                        $fail("Límite de asientos excedido. El vuelo ya tiene {$existingSeated} pasajeros sentados registrados (sin contar INF), el máximo es 70 asientos.");
                                     }
                                 }
                             ])

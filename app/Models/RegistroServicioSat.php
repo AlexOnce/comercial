@@ -39,4 +39,11 @@ class RegistroServicioSat extends Model
     {
         return $this->hasMany(RegistroServicioSatDetalle::class, 'registro_servicios_sat_id');
     }
+
+    protected static function booted()
+    {
+        static::deleting(function (self $registro) {
+            $registro->detalles()->delete();
+        });
+    }
 }

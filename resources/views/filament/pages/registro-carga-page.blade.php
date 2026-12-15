@@ -583,6 +583,59 @@
         .dark .rc-link-btn {
             color: #60a5fa !important;
         }
+
+        .rc-add-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .dark .rc-add-bar {
+            background: #111827 !important;
+            border-bottom-color: #1e293b !important;
+        }
+        .rc-add-select {
+            height: 34px;
+            min-width: 260px;
+            padding: 0 28px 0 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .dark .rc-add-select {
+            background: #0f172a !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+        .rc-btn-add {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .rc-btn-add:hover {
+            background: #dbeafe;
+        }
+        .dark .rc-btn-add {
+            background: rgba(37, 99, 235, 0.2) !important;
+            border-color: #3b82f6 !important;
+            color: #93c5fd !important;
+        }
+        .dark .rc-btn-add:hover {
+            background: rgba(37, 99, 235, 0.32) !important;
+        }
     </style>
 
     @php
@@ -654,7 +707,7 @@
 
             <div class="rc-card rc-kpi">
                 <div class="rc-kpi-label">Rutas con Carga</div>
-                <div class="rc-kpi-value">{{ $data['active_count'] }} <span class="rc-text-muted" style="font-size: 13px; font-weight: 600;">/ {{ $data['total_routes'] }}</span></div>
+                <div class="rc-kpi-value">{{ $data['active_count'] }}</div>
                 <div class="rc-kpi-sub">{{ $data['selected_month_name'] }} {{ $selectedYear }}</div>
             </div>
         </div>
@@ -669,33 +722,22 @@
             </div>
         @endif
 
-        {{-- 3. Tabla Intuitiva del Mes (Solo lectura por defecto; editable al presionar Editar registros) --}}
+        {{-- 3. Tabla Intuitiva del Mes (Solo rutas con registros; editable al presionar Editar registros) --}}
         <div class="rc-card" style="overflow: hidden;">
             <div class="rc-toolbar">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <div class="rc-tabs">
-                        <button
-                            type="button"
-                            wire:click="$set('showAllRoutes', false)"
-                            class="rc-tab {{ !$showAllRoutes ? 'active' : '' }}"
-                        >
-                            Con carga ({{ $data['active_count'] }})
-                        </button>
-                        <button
-                            type="button"
-                            wire:click="$set('showAllRoutes', true)"
-                            class="rc-tab {{ $showAllRoutes ? 'active' : '' }}"
-                        >
-                            Todas las rutas ({{ $data['total_routes'] }})
-                        </button>
-                    </div>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span class="rc-text-strong" style="font-size: 13.5px;">
+                        Rutas con carga ({{ $data['active_count'] }})
+                    </span>
 
-                    <input
-                        type="text"
-                        wire:model.live.debounce.200ms="searchRuta"
-                        class="rc-search"
-                        placeholder="Buscar ciudad o código (LPB, Pando...)"
-                    />
+                    @if($data['active_count'] > 0 || $isEditing)
+                        <input
+                            type="text"
+                            wire:model.live.debounce.200ms="searchRuta"
+                            class="rc-search"
+                            placeholder="Buscar origen o destino (LPB, Pando...)"
+                        />
+                    @endif
                 </div>
 
                 @if($data['can_edit'])
@@ -709,19 +751,42 @@
                                 <span wire:loading wire:target="saveMonth">Guardando...</span>
                             </button>
                         </div>
+                    @elseif($data['active_count'] > 0)
+                        <button type="button" wire:click="startEditing" class="rc-btn-edit">
+                            Editar registros
+                        </button>
                     @else
-                        <button type="button" wire:click="startEditing({{ $data['active_count'] === 0 ? 'true' : 'false' }})" class="rc-btn-edit">
-                            {{ $data['active_count'] > 0 ? 'Editar registros' : 'Registrar carga del mes' }}
+                        <button
+                            type="button"
+                            wire:click="mountAction('nuevoRegistroMensual', { anio: {{ $selectedYear }}, mes: {{ $selectedMonth }} })"
+                            class="rc-btn-save"
+                        >
+                            Registrar carga del mes
                         </button>
                     @endif
                 @endif
             </div>
 
+            @if($isEditing && $data['can_edit'] && count($data['available_to_add']) > 0)
+                <div class="rc-add-bar">
+                    <span class="rc-text-muted" style="font-size: 12px; font-weight: 600;">Agregar otra ruta a este mes:</span>
+                    <select wire:model="routeToAdd" class="rc-add-select" aria-label="Seleccionar ruta para agregar">
+                        <option value="">Seleccionar Origen → Destino...</option>
+                        @foreach($data['available_to_add'] as $rId => $rLabel)
+                            <option value="{{ $rId }}">{{ $rLabel }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" wire:click="addRouteToEdit" class="rc-btn-add">
+                        + Agregar ruta
+                    </button>
+                </div>
+            @endif
+
             <div style="overflow-x: auto;">
                 <table class="rc-table">
                     <thead>
                         <tr>
-                            <th>Ruta Comercial</th>
+                            <th>Origen → Destino</th>
                             <th style="text-align: right;">Peso (Kg)</th>
                             <th style="text-align: right;">Ingresos (Bs.)</th>
                             <th style="text-align: right;">Participación</th>
@@ -737,9 +802,6 @@
                                     <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
                                         <span class="rc-iata-badge">{{ $row['origen'] }} → {{ $row['destino'] }}</span>
                                         <strong class="rc-text-strong">{{ $row['ori_city'] }} → {{ $row['dst_city'] }}</strong>
-                                        @if($row['via'] && strtoupper($row['via']) !== 'DIRECTO')
-                                            <span class="rc-text-muted" style="font-size: 11px;">(vía {{ $row['via'] }})</span>
-                                        @endif
                                     </div>
                                 </td>
 
@@ -789,11 +851,15 @@
                         @empty
                             <tr>
                                 <td colspan="4" class="rc-text-muted" style="text-align: center; padding: 32px 16px;">
-                                    @if(!$showAllRoutes && trim($searchRuta) === '')
+                                    @if(trim($searchRuta) === '')
                                         No hay carga registrada en <strong class="rc-text-strong">{{ $data['selected_month_name'] }} {{ $selectedYear }}</strong>.
                                         @if($data['can_edit'])
                                             <br />
-                                            <button type="button" wire:click="startEditing(true)" class="rc-link-btn">
+                                            <button
+                                                type="button"
+                                                wire:click="mountAction('nuevoRegistroMensual', { anio: {{ $selectedYear }}, mes: {{ $selectedMonth }} })"
+                                                class="rc-link-btn"
+                                            >
                                                 Registrar carga para este mes
                                             </button>
                                         @endif
@@ -804,14 +870,16 @@
                             </tr>
                         @endforelse
                     </tbody>
-                    <tfoot>
-                        <tr>
-                            <td>TOTAL {{ mb_strtoupper($data['selected_month_name']) }} {{ $selectedYear }} ({{ $data['active_count'] }} rutas)</td>
-                            <td style="text-align: right; font-variant-numeric: tabular-nums;">{{ number_format($data['total_kg'], 2) }} Kg</td>
-                            <td class="rc-text-money" style="text-align: right;">Bs. {{ number_format($data['total_bs'], 2) }}</td>
-                            <td style="text-align: right;">100%</td>
-                        </tr>
-                    </tfoot>
+                    @if($data['active_count'] > 0)
+                        <tfoot>
+                            <tr>
+                                <td>TOTAL {{ mb_strtoupper($data['selected_month_name']) }} {{ $selectedYear }} ({{ $data['active_count'] }} rutas)</td>
+                                <td style="text-align: right; font-variant-numeric: tabular-nums;">{{ number_format($data['total_kg'], 2) }} Kg</td>
+                                <td class="rc-text-money" style="text-align: right;">Bs. {{ number_format($data['total_bs'], 2) }}</td>
+                                <td style="text-align: right;">100%</td>
+                            </tr>
+                        </tfoot>
+                    @endif
                 </table>
             </div>
 

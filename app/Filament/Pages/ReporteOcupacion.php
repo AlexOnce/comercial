@@ -166,11 +166,12 @@ class ReporteOcupacion extends Page
             ->orderBy('hora_despegue', 'asc')
             ->get();
 
-        // Totales (Propios + Tránsito = Total a Bordo para ocupación física real)
+        // Totales (Asientos ocupados = propios sin INF + tránsito sentado, base 70 asientos)
         $totalFlights = $vuelos->count();
         $totalPropios = (int) $vuelos->sum('total_pax');
+        $totalInfantes = (int) $vuelos->sum('pax_infantes');
         $totalTransito = (int) $vuelos->sum('pax_transito');
-        $totalPax = $totalPropios + $totalTransito;
+        $totalPax = (int) $vuelos->sum(fn($v) => $v->asientos_ocupados);
         $totalCapacity = $totalFlights * 70;
         $globalOccupancy = $totalCapacity > 0 ? round(($totalPax / $totalCapacity) * 100, 1) : 0;
 
@@ -178,7 +179,7 @@ class ReporteOcupacion extends Page
         $trendData = [];
         $groupedByDate = $vuelos->groupBy(fn($v) => $v->fecha_operacion->format('Y-m-d'));
         foreach ($groupedByDate as $date => $dateFlights) {
-            $datePax = $dateFlights->sum(fn($v) => $v->pax_a_bordo);
+            $datePax = $dateFlights->sum(fn($v) => $v->asientos_ocupados);
             $dateCapacity = $dateFlights->count() * 70;
             $dateOccupancy = $dateCapacity > 0 ? round(($datePax / $dateCapacity) * 100, 1) : 0;
             $trendData[$date] = $dateOccupancy;
@@ -201,7 +202,7 @@ class ReporteOcupacion extends Page
             $flightsCount = $rutaVuelos->count();
             if ($flightsCount > 0 || !empty($this->selectedRouteId)) {
                 if ($flightsCount > 0) {
-                    $pax = $rutaVuelos->sum(fn($v) => $v->pax_a_bordo);
+                    $pax = $rutaVuelos->sum(fn($v) => $v->asientos_ocupados);
                     $capacity = $flightsCount * 70;
                     $occupancy = round(($pax / $capacity) * 100, 1);
                     $routesData[] = [
@@ -219,11 +220,12 @@ class ReporteOcupacion extends Page
         $chartRouteLabels = array_column($routesData, 'ruta_label');
         $chartRouteValues = array_column($routesData, 'factor_ocupacion');
 
-        // Detalles de vuelos cronológicos (con desglose Propios / Tránsito / Total a Bordo)
+        // Detalles de vuelos cronológicos (con desglose Propios / Tránsito / Asientos Ocupados sin INF)
         $vuelosDetalle = $vuelos->map(function ($v) {
             $propios = (int) ($v->total_pax ?? 0);
+            $infantes = (int) ($v->pax_infantes ?? 0);
             $transito = (int) ($v->pax_transito ?? 0);
-            $aBordo = $propios + $transito;
+            $asientos = $v->asientos_ocupados;
             $desglose = $v->getDesglosePropioPorRuta();
             $desgloseTxt = !empty($desglose)
                 ? collect($desglose)->map(fn($d) => "{$d['pax']} {$d['label']}")->implode(' · ')
@@ -235,11 +237,12 @@ class ReporteOcupacion extends Page
                 'hora_despegue' => $v->hora_despegue ? Carbon::parse($v->hora_despegue)->format('H:i') : '—',
                 'ruta_label' => $v->ruta ? "{$v->ruta->origen} → {$v->ruta->destino}" : '—',
                 'propios' => $propios,
+                'infantes' => $infantes,
                 'desglose_txt' => $desgloseTxt,
                 'transito' => $transito,
                 'detalle_transito' => $v->detalle_transito,
-                'total_pax' => $aBordo,
-                'factor_ocupacion' => round(($aBordo / 70) * 100, 1),
+                'total_pax' => $asientos,
+                'factor_ocupacion' => round(($asientos / 70) * 100, 1),
             ];
         })->toArray();
 
@@ -258,7 +261,7 @@ class ReporteOcupacion extends Page
                 ];
             }
             $hourlyData[$hourKey]['flights_count']++;
-            $hourlyData[$hourKey]['total_pax'] += $v->pax_a_bordo;
+            $hourlyData[$hourKey]['total_pax'] += $v->asientos_ocupados;
         }
 
         foreach ($hourlyData as $key => $data) {
@@ -284,6 +287,7 @@ class ReporteOcupacion extends Page
             'endDate' => $endDate,
             'totalFlights' => $totalFlights,
             'totalPropios' => $totalPropios,
+            'totalInfantes' => $totalInfantes,
             'totalTransito' => $totalTransito,
             'totalPax' => $totalPax,
             'totalCapacity' => $totalCapacity,

@@ -41,8 +41,8 @@ class ComercialStatsOverview extends StatsOverviewWidget
         $paxComercialOccupancy = (int) Vuelo::fisicos()
             ->where('tipo_vuelo', 'comercial')
             ->whereNotIn('ruta_id', $excludedRouteIds)
-            ->selectRaw('COALESCE(SUM(total_pax + COALESCE(pax_transito, 0)), 0) as total_abordo')
-            ->value('total_abordo');
+            ->selectRaw('COALESCE(SUM(GREATEST(0, total_pax - COALESCE(pax_infantes, 0)) + COALESCE(pax_transito, 0)), 0) as total_asientos')
+            ->value('total_asientos');
 
         $totalOccupancy = $vuelosComercialesOccupancy > 0 ? round(($paxComercialOccupancy / ($vuelosComercialesOccupancy * 70)) * 100, 1) : 0;
 
@@ -85,7 +85,7 @@ class ComercialStatsOverview extends StatsOverviewWidget
             ->get()
             ->reverse()
             ->values()
-            ->map(fn($v) => round(($v->pax_a_bordo / 70) * 100, 1))
+            ->map(fn($v) => round(($v->asientos_ocupados / 70) * 100, 1))
             ->toArray();
 
         $vuelosTrend = Vuelo::whereIn('tipo_vuelo', ['comercial', 'especial'])

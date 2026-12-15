@@ -58,8 +58,7 @@ class ReporteCarga extends Page
             9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
         ];
 
-        $rutas = Ruta::orderBy('sort_order')->get();
-        $cargas = Carga::where('anio', $year)->get();
+        $cargas = Carga::with('ruta')->where('anio', $year)->get();
 
         if ($this->selectedMonth !== 'all' && is_numeric($this->selectedMonth)) {
             $monthNum = intval($this->selectedMonth);
@@ -77,55 +76,73 @@ class ReporteCarga extends Page
             $endDate = Carbon::createFromDate($year, 12, 31)->endOfYear()->format('Y-m-d');
         }
 
-        $cargasGrouped = $cargas->groupBy(fn($item) => "{$item->ruta_id}-{$item->mes}");
+        // Agrupar por par único Origen → Destino (sin transbordos/vía) y omitir rutas sin registros
+        $cargasPorPar = [];
+        foreach ($cargas as $cargo) {
+            if (!$cargo->ruta) {
+                continue;
+            }
+            $m = (int) $cargo->mes;
+            if (!isset($months[$m])) {
+                continue;
+            }
+            $ori = strtoupper((string) $cargo->ruta->origen);
+            $dst = strtoupper((string) $cargo->ruta->destino);
+            $pairKey = "{$ori} → {$dst}";
 
-        $matrix = [];
-        $totalsByMonth = [];
-        foreach ($months as $num => $name) {
-            $totalsByMonth[$num] = ['peso' => 0, 'ingresos' => 0];
-        }
-        $grandTotal = ['peso' => 0, 'ingresos' => 0];
-
-        foreach ($rutas as $ruta) {
-            $routeRow = [
-                'ruta' => $ruta,
-                'months' => [],
-                'total_peso' => 0,
-                'total_ingresos' => 0,
-            ];
-
-            foreach ($months as $num => $name) {
-                $key = "{$ruta->id}-{$num}";
-                $cargoRecord = $cargasGrouped->get($key)?->first();
-
-                $peso = $cargoRecord ? floatval($cargoRecord->peso_kg) : 0;
-                $ingresos = $cargoRecord ? floatval($cargoRecord->ingresos_bs) : 0;
-
-                $routeRow['months'][$num] = [
-                    'peso' => $peso,
-                    'ingresos' => $ingresos,
+            if (!isset($cargasPorPar[$pairKey])) {
+                $cargasPorPar[$pairKey] = [
+                    'origen' => $ori,
+                    'destino' => $dst,
+                    'label' => $pairKey,
+                    'months' => [],
+                    'total_peso' => 0.0,
+                    'total_ingresos' => 0.0,
                 ];
-
-                $routeRow['total_peso'] += $peso;
-                $routeRow['total_ingresos'] += $ingresos;
-
-                $totalsByMonth[$num]['peso'] += $peso;
-                $totalsByMonth[$num]['ingresos'] += $ingresos;
+                foreach ($months as $num => $name) {
+                    $cargasPorPar[$pairKey]['months'][$num] = ['peso' => 0.0, 'ingresos' => 0.0];
+                }
             }
 
-            $grandTotal['peso'] += $routeRow['total_peso'];
-            $grandTotal['ingresos'] += $routeRow['total_ingresos'];
+            $peso = floatval($cargo->peso_kg);
+            $ingresos = floatval($cargo->ingresos_bs);
 
-            $matrix[] = $routeRow;
+            $cargasPorPar[$pairKey]['months'][$m]['peso'] += $peso;
+            $cargasPorPar[$pairKey]['months'][$m]['ingresos'] += $ingresos;
+            $cargasPorPar[$pairKey]['total_peso'] += $peso;
+            $cargasPorPar[$pairKey]['total_ingresos'] += $ingresos;
         }
+
+        $totalsByMonth = [];
+        foreach ($months as $num => $name) {
+            $totalsByMonth[$num] = ['peso' => 0.0, 'ingresos' => 0.0];
+        }
+        $grandTotal = ['peso' => 0.0, 'ingresos' => 0.0];
+
+        $matrix = [];
+        foreach ($cargasPorPar as $row) {
+            if ($row['total_peso'] <= 0 && $row['total_ingresos'] <= 0) {
+                continue;
+            }
+
+            foreach ($months as $num => $name) {
+                $totalsByMonth[$num]['peso'] += $row['months'][$num]['peso'];
+                $totalsByMonth[$num]['ingresos'] += $row['months'][$num]['ingresos'];
+            }
+            $grandTotal['peso'] += $row['total_peso'];
+            $grandTotal['ingresos'] += $row['total_ingresos'];
+
+            $matrix[] = $row;
+        }
+
+        // Ordenar de mayor a menor ingreso acumulado
+        usort($matrix, fn ($a, $b) => $b['total_ingresos'] <=> $a['total_ingresos']);
 
         $bestRoute = 'N/A';
         $bestRouteIncome = 0;
-        foreach ($matrix as $row) {
-            if ($row['total_ingresos'] > $bestRouteIncome) {
-                $bestRouteIncome = $row['total_ingresos'];
-                $bestRoute = $row['ruta']->ruta_completa;
-            }
+        if (!empty($matrix)) {
+            $bestRoute = $matrix[0]['label'];
+            $bestRouteIncome = $matrix[0]['total_ingresos'];
         }
 
         return [

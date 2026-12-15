@@ -18,6 +18,7 @@ class Vuelo extends Model
         'ruta_id',
         'fecha_operacion',
         'total_pax',
+        'pax_infantes',
         'pax_transito',
         'detalle_transito',
         'es_conexion_virtual',
@@ -32,6 +33,7 @@ class Vuelo extends Model
     protected $casts = [
         'fecha_operacion' => 'date',
         'total_pax' => 'integer',
+        'pax_infantes' => 'integer',
         'pax_transito' => 'integer',
         'es_conexion_virtual' => 'boolean',
         'costo_combustible' => 'decimal:2',
@@ -53,6 +55,16 @@ class Vuelo extends Model
     public function getPaxABordoAttribute(): int
     {
         return (int) ($this->total_pax ?? 0) + (int) ($this->pax_transito ?? 0);
+    }
+
+    /**
+     * Asientos físicos realmente ocupados para el cálculo del Factor Ocupacional (base 70).
+     * Excluye infantes (INF) que viajan en regazo y no ocupan asiento.
+     */
+    public function getAsientosOcupadosAttribute(): int
+    {
+        $sentadosPropios = max(0, (int) ($this->total_pax ?? 0) - (int) ($this->pax_infantes ?? 0));
+        return $sentadosPropios + (int) ($this->pax_transito ?? 0);
     }
 
     public function ruta()
@@ -124,11 +136,13 @@ class Vuelo extends Model
 
         $totalIngreso = 0;
         $totalPax = 0;
+        $totalInfantes = 0;
 
         $this->loadMissing('detalleVueloPasajeros.tipoPasajero');
 
-        // Precargar todas las tarifas de las rutas comerciales involucradas (directa + conexiones)
+        // Precargar tarifas vigentes solo como respaldo para detalles sin precio_unitario congelado
         $rutaIds = $this->detalleVueloPasajeros
+            ->filter(fn ($d) => $d->precio_unitario === null)
             ->map(fn ($d) => (int) ($d->ruta_comercial_id ?? $this->ruta_id))
             ->filter()
             ->unique()
@@ -137,7 +151,9 @@ class Vuelo extends Model
 
         $tarifasMap = [];
         if (!empty($rutaIds)) {
-            $tarifas = Tarifa::whereIn('ruta_id', $rutaIds)->get();
+            $tarifas = Tarifa::without(['ruta', 'claseTarifaria', 'tipoPasajero'])
+                ->whereIn('ruta_id', $rutaIds)
+                ->get();
             foreach ($tarifas as $t) {
                 $tarifasMap["{$t->ruta_id}-{$t->clase_tarifaria_id}-{$t->tipo_pasajero_id}"] = floatval($t->precio_boleto);
             }
@@ -147,18 +163,27 @@ class Vuelo extends Model
             $qty = (int) $detalle->cantidad;
             $totalPax += $qty;
 
-            $rutaTarifaId = (int) ($detalle->ruta_comercial_id ?? $this->ruta_id);
-            $key = "{$rutaTarifaId}-{$detalle->clase_tarifaria_id}-{$detalle->tipo_pasajero_id}";
-            if (isset($tarifasMap[$key])) {
-                $totalIngreso += $tarifasMap[$key] * $qty;
+            if (strtoupper(trim((string) ($detalle->tipoPasajero?->codigo ?? ''))) === 'INF') {
+                $totalInfantes += $qty;
+            }
+
+            if ($detalle->precio_unitario !== null) {
+                $totalIngreso += floatval($detalle->precio_unitario) * $qty;
+            } else {
+                $rutaTarifaId = (int) ($detalle->ruta_comercial_id ?? $this->ruta_id);
+                $key = "{$rutaTarifaId}-{$detalle->clase_tarifaria_id}-{$detalle->tipo_pasajero_id}";
+                if (isset($tarifasMap[$key])) {
+                    $totalIngreso += $tarifasMap[$key] * $qty;
+                }
             }
         }
 
         $this->updateQuietly([
             'ingreso_total' => round($totalIngreso, 2),
             'total_pax' => $totalPax,
+            'pax_infantes' => $totalInfantes,
         ]);
 
-        return ['ingreso' => round($totalIngreso, 2), 'pax' => $totalPax];
+        return ['ingreso' => round($totalIngreso, 2), 'pax' => $totalPax, 'infantes' => $totalInfantes];
     }
 }

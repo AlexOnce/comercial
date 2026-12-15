@@ -101,7 +101,7 @@ class PublicFlights extends Component
         $comercialFlights = $comercialAndEspecial->where('tipo_vuelo', 'comercial')
             ->reject(fn($v) => $v->es_conexion_virtual || in_array($v->ruta_id, $excludedRouteIds));
         $countComercial = $comercialFlights->count();
-        $paxComercialSum = $comercialFlights->sum(fn($v) => $v->pax_a_bordo);
+        $paxComercialSum = $comercialFlights->sum(fn($v) => $v->asientos_ocupados);
         $avgOccupancy = $countComercial > 0 ? round(($paxComercialSum / ($countComercial * 70)) * 100, 1) : 0;
         // 4. Carga Transportada (Prorrateada por rango si hay filtros)
         if (empty($this->dateFrom) && empty($this->dateTo)) {
@@ -193,7 +193,7 @@ class PublicFlights extends Component
             $onlyComercial = $regComercialFlights->where('tipo_vuelo', 'comercial')
                 ->reject(fn($v) => $v->es_conexion_virtual || in_array($v->ruta_id, $excludedRouteIds));
             if ($onlyComercial->count() > 0) {
-                $occupancyComercial = round(($onlyComercial->sum(fn($v) => $v->pax_a_bordo) / ($onlyComercial->count() * 70)) * 100, 1);
+                $occupancyComercial = round(($onlyComercial->sum(fn($v) => $v->asientos_ocupados) / ($onlyComercial->count() * 70)) * 100, 1);
             }
             
             // Carga
