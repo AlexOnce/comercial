@@ -53,7 +53,7 @@ class AdminPanelProvider extends PanelProvider
                 'Control de Pasajeros',
                 'Control de Combustible',
                 'Control de Carga',
-                'Control de Chárter',
+                'Servicios SAT',
                 'Configuración',
                 'Configuración Comercial',
                 'Seguridad',
