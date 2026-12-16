@@ -261,6 +261,55 @@
             border-color: #92400e;
             color: #fcd34d;
         }
+
+        .sat-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        @media (min-width: 768px) {
+            .sat-kpi-strip {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        .sat-kpi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.65rem;
+            padding: 0.8rem 1rem;
+        }
+        .dark .sat-kpi-card {
+            background: #0f172a;
+            border-color: #1e293b;
+        }
+        .sat-kpi-card.is-total {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+        .dark .sat-kpi-card.is-total {
+            background: rgba(30, 58, 138, 0.28);
+            border-color: #1d4ed8;
+        }
+        .sat-kpi-label {
+            display: block;
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 0.2rem;
+        }
+        .dark .sat-kpi-label { color: #94a3b8; }
+        .sat-kpi-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .dark .sat-kpi-value { color: #f8fafc; }
+        .sat-kpi-card.is-total .sat-kpi-value { color: #1d4ed8; }
+        .dark .sat-kpi-card.is-total .sat-kpi-value { color: #93c5fd; }
     </style>
 
     @php
@@ -348,6 +397,26 @@
     </div>
 
     @if(!empty($diasConDatos))
+        <!-- RESUMEN CONTABLE POR BLOQUES DE FACTURACIÓN NAABOL -->
+        <div class="sat-kpi-strip">
+            <div class="sat-kpi-card">
+                <span class="sat-kpi-label">Plataforma (SAT + Aterrizajes + Royalty)</span>
+                <span class="sat-kpi-value">Bs. {{ number_format($bloquesContables['plataforma'] ?? 0, 2) }}</span>
+            </div>
+            <div class="sat-kpi-card">
+                <span class="sat-kpi-label">Servicio en Ruta Nacional</span>
+                <span class="sat-kpi-value">Bs. {{ number_format($bloquesContables['ruta'] ?? 0, 2) }}</span>
+            </div>
+            <div class="sat-kpi-card">
+                <span class="sat-kpi-label">Inspección de Carga</span>
+                <span class="sat-kpi-value">Bs. {{ number_format($bloquesContables['carga'] ?? 0, 2) }}</span>
+            </div>
+            <div class="sat-kpi-card is-total">
+                <span class="sat-kpi-label">Total General del Mes</span>
+                <span class="sat-kpi-value">Bs. {{ number_format($bloquesContables['total'] ?? 0, 2) }}</span>
+            </div>
+        </div>
+
         <!-- REPORTE MATRIZ DIARIA (SUMA EXACTA DÍA A DÍA) -->
         <div class="table-container">
             @php

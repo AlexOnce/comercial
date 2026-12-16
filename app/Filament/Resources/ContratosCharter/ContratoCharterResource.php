@@ -21,8 +21,8 @@ class ContratoCharterResource extends Resource
     protected static ?string $modelLabel = 'Contrato Chárter';
     protected static ?string $pluralModelLabel = 'Contratos Chárter';
     protected static ?string $navigationLabel = 'Contratos Chárter';
-    protected static \UnitEnum|string|null $navigationGroup = 'Control de Chárter';
-    protected static ?int $navigationSort = 1;
+    protected static \UnitEnum|string|null $navigationGroup = 'Gestión Operativa';
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 

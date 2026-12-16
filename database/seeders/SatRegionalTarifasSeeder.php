@@ -21,9 +21,12 @@ class SatRegionalTarifasSeeder extends Seeder
         $trinidad = Regional::firstOrCreate(['name' => 'TRINIDAD']);
         $guayaramerin = Regional::firstOrCreate(['name' => 'GUAYARAMERIN']);
 
-        // 2. Corregir typo menor en catálogo existente sin alterar IDs
+        // 2. Corregir nombres menores en catálogo existente sin alterar IDs ni registros históricos
         Service::where('id', 40)->where('name', 'CARO DE AGUAS SERVIDAS')->update([
             'name' => 'CARRO DE AGUAS SERVIDAS',
+        ]);
+        Service::where('id', 46)->where('name', 'PUENTE DE ABORDAJE (181 a 210 min)')->update([
+            'name' => 'PUENTE DE ABORDAJE (151 a 180 min)',
         ]);
 
         // Categorías existentes (IDs conocidos con fallback por nombre)
@@ -41,10 +44,11 @@ class SatRegionalTarifasSeeder extends Seeder
             );
         };
 
-        // 3. Servicios reales utilizados en los cuadros SAT (Abril–Agosto) que faltaban en el catálogo
+        // 3. Servicios reales utilizados en los cuadros SAT (Abril–Septiembre)
         $cinta = $ensureService($catSat, 'CINTA TRANSPORTADORA DE EQUIPAJE', 33.71, 'USD');
         $puente121_150 = $ensureService($catSat, 'PUENTE DE ABORDAJE (121 a 150 min)', 56.00, 'USD');
-        $puente181_210 = $ensureService($catSat, 'PUENTE DE ABORDAJE (181 a 210 min)', 64.00, 'USD');
+        $puente151_180 = $ensureService($catSat, 'PUENTE DE ABORDAJE (151 a 180 min)', 64.00, 'USD');
+        $puente181_210 = $ensureService($catSat, 'PUENTE DE ABORDAJE (181 a 210 min)', 72.00, 'USD');
         $puente211 = $ensureService($catSat, 'PUENTE DE ABORDAJE (211 min ADELANTE)', 80.00, 'USD');
         $hysterChico = $ensureService($catSat, 'HYSTER CHICO', 50.00, 'USD');
         $hysterGrande = $ensureService($catSat, 'HYSTER GRANDE', 80.00, 'USD');
@@ -52,6 +56,7 @@ class SatRegionalTarifasSeeder extends Seeder
         $desplazamiento = $ensureService($catSat, 'DESPLAZAMIENTO VEHICULO', 20.00, 'USD');
 
         $dolliesRoy = $ensureService($catRoy, 'DOLLIES (ROYALTY 12.02%)', 3.01, 'USD');
+        $estibajeSillaBob = $ensureService($catRoy, 'ESTIBAJE Y SILLA DE RUEDAS (185 Bs. * 12,02%)', 22.24, 'BOB');
 
         $rutaSluy = $ensureService($catRuta, 'SERVICIO EN RUTA (SLUY)', 36.19, 'BOB');
         $rutaSltr = $ensureService($catRuta, 'SERVICIO EN RUTA (SLTR)', 0.00, 'BOB');
@@ -99,7 +104,8 @@ class SatRegionalTarifasSeeder extends Seeder
             [33, 40.00, 'USD', false],              // PUENTE DE ABORDAJE (0 a 90 min)
             [34, 48.00, 'USD', false],              // PUENTE DE ABORDAJE (91 a 120 min)
             [$puente121_150->id, 56.00, 'USD', false],
-            [$puente181_210->id, 64.00, 'USD', false],
+            [$puente151_180->id, 64.00, 'USD', false],
+            [$puente181_210->id, 72.00, 'USD', false],
             [$puente211->id, 80.00, 'USD', false],
             // Aterrizajes (BOB)
             [23, 400.00, 'BOB', false],             // ATERRIZAJES NACIONALES 40,00
@@ -111,9 +117,10 @@ class SatRegionalTarifasSeeder extends Seeder
             [37, 44.77, 'BOB', true],               // SLVR
             [39, 47.82, 'BOB', true],               // SLCO
             [$rutaSluy->id, 36.19, 'BOB', true],    // SLUY
-            // Royalty (USD)
+            // Royalty (USD y BOB desde Sep 2026)
             [28, 2.70, 'USD', false],               // ASEO CABINA
-            [29, 1.20, 'USD', false],               // ESTIBADORES
+            [29, 1.20, 'USD', false],               // ESTIBADORES (USD)
+            [$estibajeSillaBob->id, 22.24, 'BOB', false], // ESTIBAJE Y SILLA DE RUEDAS (BOB)
             // Inspección de Carga (BOB/kg)
             [30, 0.70, 'BOB', false],
             [31, 0.66, 'BOB', false],
@@ -143,9 +150,10 @@ class SatRegionalTarifasSeeder extends Seeder
             [37, 26.25, 'BOB', true],               // SLVR
             [41, 19.48, 'BOB', true],               // SLLP
             [$rutaSltr->id, 0.00, 'BOB', true],     // SLTR (Trinidad)
-            // Royalty (USD)
+            // Royalty (USD y BOB desde Sep 2026)
             [28, 2.70, 'USD', false],               // ASEO CABINA
-            [29, 1.20, 'USD', false],               // ESTIBADORES
+            [29, 1.20, 'USD', false],               // ESTIBADORES (USD)
+            [$estibajeSillaBob->id, 22.24, 'BOB', false], // ESTIBAJE Y SILLA DE RUEDAS (BOB)
             [$dolliesRoy->id, 3.01, 'USD', false],  // DOLLIES ROYALTY
             // Inspección de Carga (BOB/kg)
             [30, 0.70, 'BOB', false],
@@ -177,13 +185,14 @@ class SatRegionalTarifasSeeder extends Seeder
             [24, 120.00, 'BOB', false],
             [25, 120.00, 'BOB', false],
             [26, 80.00, 'BOB', false],
-            // Servicio en Ruta desde VVI (BOB, variable)
-            [36, 30.6655, 'BOB', true],             // SLCB
-            [41, 30.6651, 'BOB', true],             // SLLP
+            // Servicio en Ruta desde VVI (BOB, variable — vigente Sep 2026)
+            [36, 26.2520, 'BOB', true],             // SLCB
+            [41, 27.7500, 'BOB', true],             // SLLP
             [$rutaSltr->id, 0.00, 'BOB', true],     // SLTR (Trinidad)
-            // Royalty (USD)
+            // Royalty (USD y BOB desde Sep 2026)
             [28, 2.70, 'USD', false],
             [29, 1.20, 'USD', false],
+            [$estibajeSillaBob->id, 22.24, 'BOB', false],
             // Inspección de Carga (BOB/kg)
             [30, 0.70, 'BOB', false],
             [31, 0.66, 'BOB', false],
@@ -237,6 +246,15 @@ class SatRegionalTarifasSeeder extends Seeder
             '2026-08-21' => 11.52, '2026-08-22' => 11.50, '2026-08-23' => 11.50, '2026-08-24' => 11.50,
             '2026-08-25' => 11.54, '2026-08-26' => 11.57, '2026-08-27' => 11.71, '2026-08-28' => 11.83,
             '2026-08-29' => 11.92, '2026-08-30' => 11.92, '2026-08-31' => 11.92,
+            // Septiembre 2026 (fila DÓLAR VARIABLE oficial NAABOL)
+            '2026-09-01' => 12.12, '2026-09-02' => 12.26, '2026-09-03' => 12.32, '2026-09-04' => 12.45,
+            '2026-09-05' => 12.58, '2026-09-06' => 12.58, '2026-09-07' => 12.58, '2026-09-08' => 12.60,
+            '2026-09-09' => 12.64, '2026-09-10' => 12.42, '2026-09-11' => 12.04, '2026-09-12' => 11.53,
+            '2026-09-13' => 11.53, '2026-09-14' => 11.53, '2026-09-15' => 10.99, '2026-09-16' => 10.15,
+            '2026-09-17' => 9.83,  '2026-09-18' => 10.01, '2026-09-19' => 11.00, '2026-09-20' => 11.00,
+            '2026-09-21' => 11.00, '2026-09-22' => 11.90, '2026-09-23' => 12.06, '2026-09-24' => 12.26,
+            '2026-09-25' => 12.22, '2026-09-26' => 12.05, '2026-09-27' => 12.05, '2026-09-28' => 12.05,
+            '2026-09-29' => 12.02, '2026-09-30' => 12.02,
         ];
 
         foreach ($fxRates as $fecha => $tc) {

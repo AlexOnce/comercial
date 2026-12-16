@@ -111,9 +111,15 @@ class ReporteServicios extends Page
             $registroDiarioIds = $registrosDiarios->pluck('id')->all();
 
             if (!empty($registroDiarioIds)) {
-                $detallesDiarios = RegistroServicioSatDetalle::with('registro')
+                $detallesDiarios = RegistroServicioSatDetalle::with(['registro', 'service.category'])
                     ->whereIn('registro_servicios_sat_id', $registroDiarioIds)
                     ->get();
+
+                $bloquesCents = [
+                    'plataforma' => 0,
+                    'ruta' => 0,
+                    'carga' => 0,
+                ];
 
                 foreach ($detallesDiarios as $det) {
                     if (!$det->registro) {
@@ -126,6 +132,7 @@ class ReporteServicios extends Page
                     $qty = floatval($det->quantity);
                     $usd = floatval($det->amount_usd ?? 0);
                     $bob = floatval($det->amount_bob ?? 0);
+                    $bobCents = (int) round($bob * 100);
 
                     $matrizConsumosDiarios[$sid][$dia] = ($matrizConsumosDiarios[$sid][$dia] ?? 0.0) + $qty;
                     $matrizUSDDiarios[$sid][$dia] = ($matrizUSDDiarios[$sid][$dia] ?? 0.0) + $usd;
@@ -139,6 +146,15 @@ class ReporteServicios extends Page
                     $totalesServicio[$sid]['bob'] += $bob;
 
                     $totalesDiaBob[$dia] = ($totalesDiaBob[$dia] ?? 0.0) + $bob;
+
+                    $catNameUpper = mb_strtoupper((string) ($det->service?->category?->name ?? ''));
+                    if (str_contains($catNameUpper, 'RUTA')) {
+                        $bloquesCents['ruta'] += $bobCents;
+                    } elseif (str_contains($catNameUpper, 'CARGA')) {
+                        $bloquesCents['carga'] += $bobCents;
+                    } else {
+                        $bloquesCents['plataforma'] += $bobCents;
+                    }
 
                     if (!isset($precioUsadoServicio[$sid]) && floatval($det->unit_price) > 0) {
                         $precioUsadoServicio[$sid] = floatval($det->unit_price);
@@ -192,6 +208,13 @@ class ReporteServicios extends Page
         $tcMin = !empty($tcDiarioPorDia) ? min($tcDiarioPorDia) : null;
         $tcMax = !empty($tcDiarioPorDia) ? max($tcDiarioPorDia) : null;
 
+        $bloquesContables = [
+            'plataforma' => ($bloquesCents['plataforma'] ?? 0) / 100,
+            'ruta' => ($bloquesCents['ruta'] ?? 0) / 100,
+            'carga' => ($bloquesCents['carga'] ?? 0) / 100,
+            'total' => (($bloquesCents['plataforma'] ?? 0) + ($bloquesCents['ruta'] ?? 0) + ($bloquesCents['carga'] ?? 0)) / 100,
+        ];
+
         return [
             'categorias' => $categorias,
             'regionals' => $regionals,
@@ -204,6 +227,7 @@ class ReporteServicios extends Page
             'matrizConsumosDiarios' => $matrizConsumosDiarios,
             'totalesServicio' => $totalesServicio,
             'totalesDiaBob' => $totalesDiaBob,
+            'bloquesContables' => $bloquesContables,
             'precioUsadoServicio' => $precioUsadoServicio,
             'monedaUsadaServicio' => $monedaUsadaServicio,
             'registroLegacyMensual' => $registroLegacyMensual,

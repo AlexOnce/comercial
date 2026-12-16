@@ -570,6 +570,17 @@
                              $wire.importes_manuales[id] = '';
                          }
                      },
+                     recalculateUsdWithTc() {
+                         let tc = this.getTc();
+                         Object.keys(this.tarifas || {}).forEach((id) => {
+                             if ((this.monedas[id] || 'USD') !== 'USD') return;
+                             let qty = parseFloat($wire.cantidades?.[id]) || 0;
+                             let price = parseFloat(this.tarifas[id]) || 0;
+                             if (qty > 0 && price > 0) {
+                                 $wire.importes_manuales[id] = (Math.round(qty * price * tc * 100) / 100).toFixed(2);
+                             }
+                         });
+                     },
                      increment(id) {
                          let current = parseFloat($wire.cantidades?.[id]) || 0;
                          $wire.cantidades[id] = Math.round((current + 1) * 100) / 100;
@@ -783,8 +794,16 @@
                                         $ <span x-text="fmt(getTotals().usd)">0.00</span>
                                     </span>
                                 </div>
-                                <div class="sat-muted font-mono">
-                                    TC aplicado: Bs. <span x-text="getTc().toFixed(4)"></span>
+                                <div class="sat-muted font-mono flex flex-wrap items-center gap-2">
+                                    <span>TC aplicado: Bs. <span x-text="getTc().toFixed(4)"></span></span>
+                                    @if($canEdit && in_array('USD', $monedasEfectivas, true))
+                                        <button type="button"
+                                                @click="recalculateUsdWithTc()"
+                                                title="Actualiza el importe sugerido en Bs. solo de los servicios en USD usando el TC del día actual"
+                                                class="sat-nav-btn">
+                                            Recalcular USD con TC
+                                        </button>
+                                    @endif
                                 </div>
                             </div>
 

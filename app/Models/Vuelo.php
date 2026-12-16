@@ -77,6 +77,11 @@ class Vuelo extends Model
         return $this->hasOne(RegistroCombustible::class, 'vuelo_id');
     }
 
+    public function registrosCombustible()
+    {
+        return $this->hasMany(RegistroCombustible::class, 'vuelo_id');
+    }
+
     public function services()
     {
         return $this->belongsToMany(Service::class, 'flight_service', 'flight_id', 'service_id')

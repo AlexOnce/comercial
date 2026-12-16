@@ -33,7 +33,7 @@ class VueloForm
                             $fecha = $get('fecha_operacion');
                             if ($fecha) {
                                 $query = Vuelo::where('numero_vuelo', $val)
-                                    ->where('fecha_operacion', $fecha);
+                                    ->whereDate('fecha_operacion', $fecha);
 
                                 if ($record) {
                                     $query->where('id', '!=', $record->id);

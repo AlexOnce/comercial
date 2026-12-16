@@ -21,8 +21,16 @@ class VueloResource extends Resource
     protected static ?string $modelLabel = 'Vuelo';
     protected static ?string $pluralModelLabel = 'Vuelos';
     protected static \UnitEnum|string|null $navigationGroup = 'Gestión Operativa';
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['ruta'])
+            ->withCount('registrosCombustible');
+    }
 
     public static function form(Schema $schema): Schema
     {
