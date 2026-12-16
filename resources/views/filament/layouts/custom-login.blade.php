@@ -345,6 +345,17 @@
         .login-form-wrapper img:hover {
             transform: scale(1.05) !important;
         }
+
+        /* El login siempre usa fondo oscuro: mantener siempre el logo blanco */
+        .login-form-wrapper .tamep-logo-light,
+        html.dark .login-form-wrapper .tamep-logo-light {
+            display: none !important;
+        }
+
+        .login-form-wrapper .tamep-logo-dark,
+        html.dark .login-form-wrapper .tamep-logo-dark {
+            display: block !important;
+        }
     </style>
 
     <div class="custom-login-container">

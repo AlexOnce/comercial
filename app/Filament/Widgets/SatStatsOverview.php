@@ -13,7 +13,10 @@ class SatStatsOverview extends StatsOverviewWidget
 
     public function getHeading(): ?string
     {
-        $lastDate = DB::table('registro_servicios_sat')->max('fecha');
+        $lastDate = DB::table('registro_servicios_sat as r')
+            ->join('registro_servicios_sat_detalles as d', 'd.registro_servicios_sat_id', '=', 'r.id')
+            ->where('d.amount_bob', '>', 0)
+            ->max('r.fecha');
         $dateStr = $lastDate ? \Carbon\Carbon::parse($lastDate)->format('d/m/Y') : 'N/A';
         return 'Servicios SAT - Datos consolidados hasta el ' . $dateStr;
     }
@@ -54,6 +57,8 @@ class SatStatsOverview extends StatsOverviewWidget
                 ->take(7)
                 ->pluck('total')
                 ->reverse()
+                ->map(fn ($v) => round((float) $v, 2))
+                ->values()
                 ->toArray();
 
             if (empty($regTrend)) {
@@ -76,6 +81,8 @@ class SatStatsOverview extends StatsOverviewWidget
             ->take(7)
             ->pluck('total')
             ->reverse()
+            ->map(fn ($v) => round((float) $v, 2))
+            ->values()
             ->toArray();
 
         if (empty($totalTrend)) {

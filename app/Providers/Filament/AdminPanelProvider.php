@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
             ->brandName('Comercial')
-            ->brandLogo(fn () => view('filament.logo'))
+            ->brandLogo(fn() => view('filament.logo'))
             ->sidebarWidth('16rem')
             ->sidebarCollapsibleOnDesktop()
             ->colors([
@@ -76,7 +76,7 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearch(false)
             ->renderHook(
                 'panels::head.end',
-                fn () => new \Illuminate\Support\HtmlString('
+                fn() => new \Illuminate\Support\HtmlString('
                     <style>
                         /* Ocultar el logo y nombre por defecto de Filament en sidebar y topbar */
                         .fi-sidebar-header > a:not(.custom-brand-link),
@@ -110,16 +110,32 @@ class AdminPanelProvider extends PanelProvider
                             width: 1.15rem !important;
                             height: 1.15rem !important;
                         }
+
+                        /* Cambio automático de logo TAMEP según tema claro/oscuro */
+                        .tamep-logo-light {
+                            display: block !important;
+                        }
+                        .tamep-logo-dark {
+                            display: none !important;
+                        }
+                        html.dark .tamep-logo-light,
+                        .dark .tamep-logo-light {
+                            display: none !important;
+                        }
+                        html.dark .tamep-logo-dark,
+                        .dark .tamep-logo-dark {
+                            display: block !important;
+                        }
                     </style>
                 '),
             )
             ->renderHook(
                 'panels::topbar.start',
-                fn () => view('filament.topbar-brand'),
+                fn() => view('filament.topbar-brand'),
             )
             ->renderHook(
                 'panels::user-menu.before',
-                fn () => new \Illuminate\Support\HtmlString('
+                fn() => new \Illuminate\Support\HtmlString('
                     <div class="text-right mr-3 hidden sm:block">
                         <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">' . (auth()->user()?->name ?? 'Usuario') . '</span>
                     </div>
@@ -127,7 +143,7 @@ class AdminPanelProvider extends PanelProvider
             )
             ->renderHook(
                 'panels::body.end',
-                fn () => view('filament.swal-listener'),
+                fn() => view('filament.swal-listener'),
             );
     }
 }

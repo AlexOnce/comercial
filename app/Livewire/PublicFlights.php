@@ -7,6 +7,7 @@ use Livewire\WithPagination;
 use App\Models\Vuelo;
 use App\Models\Ruta;
 use App\Models\Carga;
+use App\Models\Regional;
 
 class PublicFlights extends Component
 {
@@ -160,119 +161,50 @@ class PublicFlights extends Component
 
         $vuelos = $query->paginate(15);
 
-        // Calcular estadísticas clasificados por regionales
-        $regionalsList = [
-            1 => ['name' => 'EL ALTO', 'code' => 'LPB'],
-            2 => ['name' => 'COBIJA', 'code' => 'CIJ'],
-            3 => ['name' => 'COCHABAMBA', 'code' => 'CBB'],
-            4 => ['name' => 'SANTA CRUZ', 'code' => 'VVI'],
+        // Calcular estadísticas SAT dinámicamente desde la tabla regionals (4 históricas + cualquier nueva con movimiento)
+        $regionalCodes = [
+            1 => 'LPB',
+            2 => 'CIJ',
+            3 => 'CBB',
+            4 => 'VVI',
+            5 => 'TDD',
+            6 => 'GYA',
         ];
-        
+
+        $satTotalsByRegional = \DB::table('registro_servicios_sat_detalles')
+            ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
+            ->when($this->dateFrom, fn($q) => $q->whereDate('registro_servicios_sat.fecha', '>=', $this->dateFrom))
+            ->when($this->dateTo, fn($q) => $q->whereDate('registro_servicios_sat.fecha', '<=', $this->dateTo))
+            ->selectRaw('registro_servicios_sat.regional_id, SUM(registro_servicios_sat_detalles.amount_bob) as total_bob, SUM(registro_servicios_sat_detalles.amount_usd) as total_usd')
+            ->groupBy('registro_servicios_sat.regional_id')
+            ->get()
+            ->keyBy('regional_id');
+
         $regionalsStats = [];
-        foreach ($regionalsList as $rId => $rData) {
-            $code = $rData['code'];
-            
-            $regQuery = Vuelo::whereHas('ruta', function($q) use ($code) {
-                $q->where('origen', $code);
-            });
-            
-            if (!empty($this->dateFrom)) {
-                $regQuery->whereDate('fecha_operacion', '>=', $this->dateFrom);
+        $totalSatBob = 0.0;
+        $totalSatUsd = 0.0;
+
+        foreach (Regional::orderBy('id')->get() as $reg) {
+            $rId = (int) $reg->id;
+            $satRow = $satTotalsByRegional->get($rId);
+            $satCost = floatval($satRow->total_bob ?? 0);
+            $satUSD = floatval($satRow->total_usd ?? 0);
+
+            // Mostrar siempre las 4 regionales históricas y cualquier regional nueva que ya tenga movimiento SAT
+            if ($satCost <= 0 && $rId > 4) {
+                continue;
             }
-            if (!empty($this->dateTo)) {
-                $regQuery->whereDate('fecha_operacion', '<=', $this->dateTo);
-            }
-            
-            $regFlights = $regQuery->get();
-            
-            // Comercial
-            $regComercialFlights = $regFlights->whereIn('tipo_vuelo', ['comercial', 'especial']);
-            $totalComercialFlights = $regComercialFlights->count();
-            $regPaxComercial = $regComercialFlights->sum('total_pax');
-            $occupancyComercial = 0;
-            $onlyComercial = $regComercialFlights->where('tipo_vuelo', 'comercial')
-                ->reject(fn($v) => $v->es_conexion_virtual || in_array($v->ruta_id, $excludedRouteIds));
-            if ($onlyComercial->count() > 0) {
-                $occupancyComercial = round(($onlyComercial->sum(fn($v) => $v->asientos_ocupados) / ($onlyComercial->count() * 70)) * 100, 1);
-            }
-            
-            // Carga
-            $cargoPeso = 0;
-            $cargoIncome = 0;
-            $routesOfRegional = \App\Models\Ruta::where('origen', $code)->pluck('id')->toArray();
-            if (!empty($routesOfRegional)) {
-                foreach ($routesOfRegional as $rIdRoute) {
-                    if (empty($this->dateFrom) && empty($this->dateTo)) {
-                        $cargoPeso += floatval(Carga::where('ruta_id', $rIdRoute)->sum('peso_kg'));
-                        $cargoIncome += floatval(Carga::where('ruta_id', $rIdRoute)->sum('ingresos_bs'));
-                    } else {
-                        $minDate = $this->dateFrom ?: '1970-01-01';
-                        $maxDate = $this->dateTo ?: '2099-12-31';
-                        $cargoData = Carga::getCargoDataForRange($minDate, $maxDate, $rIdRoute);
-                        $cargoPeso += floatval($cargoData['peso']);
-                        $cargoIncome += floatval($cargoData['ingresos']);
-                    }
-                }
-            }
-            
-            $passengerIncome = floatval($regComercialFlights->sum('ingreso_total'));
-            $totalComercialIncome = $passengerIncome + $cargoIncome;
-            $fuelCostComercial = floatval($regComercialFlights->sum('costo_combustible'));
-            
-            // SAT services
-            $satCost = floatval(
-                \DB::table('registro_servicios_sat_detalles')
-                    ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
-                    ->where('registro_servicios_sat.regional_id', $rId)
-                    ->when($this->dateFrom, fn($q) => $q->whereDate('registro_servicios_sat.fecha', '>=', $this->dateFrom))
-                    ->when($this->dateTo, fn($q) => $q->whereDate('registro_servicios_sat.fecha', '<=', $this->dateTo))
-                    ->sum('registro_servicios_sat_detalles.amount_bob')
-            );
-            
-            $expensesComercial = $fuelCostComercial + $satCost;
-            $netProfitComercial = $totalComercialIncome - $expensesComercial;
-            
-            // Chárter
-            $regCharterFlights = $regFlights->where('tipo_vuelo', 'charter');
-            $regTotalCharterFlights = $regCharterFlights->count();
-            $paxCharter = $regCharterFlights->sum('total_pax');
-            $incomeCharter = floatval($regCharterFlights->sum('ingreso_total'));
-            $fuelCharter = floatval($regCharterFlights->sum('costo_combustible'));
-            $regNetProfitCharter = $incomeCharter - $fuelCharter;
-            
-            // SAT
-            $satUSD = floatval(
-                \DB::table('registro_servicios_sat_detalles')
-                    ->join('registro_servicios_sat', 'registro_servicios_sat_detalles.registro_servicios_sat_id', '=', 'registro_servicios_sat.id')
-                    ->where('registro_servicios_sat.regional_id', $rId)
-                    ->when($this->dateFrom, fn($q) => $q->whereDate('registro_servicios_sat.fecha', '>=', $this->dateFrom))
-                    ->when($this->dateTo, fn($q) => $q->whereDate('registro_servicios_sat.fecha', '<=', $this->dateTo))
-                    ->sum('registro_servicios_sat_detalles.amount_usd')
-            );
-            
+
+            $totalSatBob += $satCost;
+            $totalSatUsd += $satUSD;
+
             $regionalsStats[$rId] = [
-                'name' => $rData['name'],
-                'comercial' => [
-                    'vuelos' => $totalComercialFlights,
-                    'pax' => $regPaxComercial,
-                    'ocupacion' => $occupancyComercial,
-                    'cargo_peso' => $cargoPeso,
-                    'cargo_ingreso' => $cargoIncome,
-                    'ingreso' => $totalComercialIncome,
-                    'combustible' => $fuelCostComercial,
-                    'rentabilidad' => $netProfitComercial,
-                ],
-                'charter' => [
-                    'vuelos' => $regTotalCharterFlights,
-                    'pax' => $paxCharter,
-                    'ingreso' => $incomeCharter,
-                    'combustible' => $fuelCharter,
-                    'rentabilidad' => $regNetProfitCharter,
-                ],
+                'name' => $reg->name,
+                'code' => $regionalCodes[$rId] ?? null,
                 'sat' => [
                     'usd' => $satUSD,
                     'bob' => $satCost,
-                ]
+                ],
             ];
         }
 
@@ -296,8 +228,10 @@ class PublicFlights extends Component
         $maxCharterFecha = Vuelo::where('tipo_vuelo', 'charter')->max('fecha_operacion');
         $lastUpdateCharter = $maxCharterFecha ? \Carbon\Carbon::parse($maxCharterFecha)->format('d/m/Y') : 'Sin datos';
 
-        // SAT: Dinámico según el tipo del registro más reciente (detallado -> diario, general -> mensual)
-        $newestSat = \App\Models\RegistroServicioSat::orderBy('fecha', 'desc')->first();
+        // SAT: Última fecha con movimiento real (amount_bob > 0)
+        $newestSat = \App\Models\RegistroServicioSat::whereHas('detalles', fn($q) => $q->where('amount_bob', '>', 0))
+            ->orderBy('fecha', 'desc')
+            ->first();
         if ($newestSat) {
             $satDate = \Carbon\Carbon::parse($newestSat->fecha);
             if ($newestSat->tipo === 'general') {
@@ -334,6 +268,8 @@ class PublicFlights extends Component
             'netProfitCharter' => $netProfitCharter,
             'charterMargin' => $charterMargin,
             'regionalsStats' => $regionalsStats,
+            'totalSatBob' => $totalSatBob,
+            'totalSatUsd' => $totalSatUsd,
             'lastUpdateVuelo' => $lastUpdateVuelo,
             'lastUpdateCarga' => $lastUpdateCarga,
             'lastUpdateCharter' => $lastUpdateCharter,

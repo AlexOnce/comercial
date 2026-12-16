@@ -1,7 +1,7 @@
 <div>
     <!-- Header Section -->
     <div class="mb-8">
-        <h1 class="text-3xl font-extrabold text-gray-200 tracking-tight">Registro de Vuelos</h1>
+        <h1 class="text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">Registro de Vuelos</h1>
 
     </div>
 
@@ -38,7 +38,8 @@
                         <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                             Vuelos Operados</p>
                         <p class="text-3xl font-extrabold text-gray-900 dark:text-white mt-2">
-                            {{ number_format($totalFlights) }}</p>
+                            {{ number_format($totalFlights) }}
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Comercial: <strong
                                 class="text-gray-800 dark:text-slate-200">{{ number_format($vuelosComerciales) }}</strong>
                         </p>
@@ -59,9 +60,11 @@
                             Pasajeros Transportados</p>
                         <p class="text-3xl font-extrabold text-gray-900 dark:text-white mt-2">
                             {{ number_format($totalPax) }} <span
-                                class="text-sm font-semibold text-gray-500 dark:text-slate-400">PAX</span></p>
+                                class="text-sm font-semibold text-gray-500 dark:text-slate-400">PAX</span>
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Comercial: <strong
-                                class="text-gray-800 dark:text-slate-200">{{ number_format($paxComercial) }}</strong></p>
+                                class="text-gray-800 dark:text-slate-200">{{ number_format($paxComercial) }}</strong>
+                        </p>
                     </div>
                     <div class="p-3 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,7 +137,8 @@
                         <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                             Ingresos Totales</p>
                         <p class="text-2xl font-extrabold text-gray-900 dark:text-white mt-2">Bs.
-                            {{ number_format($totalIncome, 2) }}</p>
+                            {{ number_format($totalIncome, 2) }}
+                        </p>
                     </div>
                     <div
                         class="p-3 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-lg">
@@ -225,7 +229,8 @@
                         <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                             Ingresos Chárter</p>
                         <p class="text-2xl font-extrabold text-gray-900 dark:text-white mt-2">Bs.
-                            {{ number_format($totalCharterIncome, 2) }}</p>
+                            {{ number_format($totalCharterIncome, 2) }}
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Vuelos: <strong
                                 class="text-gray-800 dark:text-slate-200">{{ number_format($totalCharterFlights) }}</strong>
                         </p>
@@ -247,7 +252,8 @@
                         <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                             Consumo de Combustible</p>
                         <p class="text-2xl font-extrabold text-gray-900 dark:text-white mt-2">Bs.
-                            {{ number_format($totalCharterFuel, 2) }}</p>
+                            {{ number_format($totalCharterFuel, 2) }}
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Costo total de combustible para vuelos
                             chárter</p>
                     </div>
@@ -315,7 +321,8 @@
                         <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                             Carga Transportada</p>
                         <p class="text-2xl font-extrabold text-gray-900 dark:text-white mt-2">Bs.
-                            {{ number_format($totalCargoIncome, 2) }}</p>
+                            {{ number_format($totalCargoIncome, 2) }}
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Peso Total: <strong
                                 class="text-gray-850 dark:text-slate-200">{{ number_format($totalCargoWeight, 2) }}
                                 Kg</strong></p>
@@ -354,15 +361,17 @@
                     Datos hasta: {{ $lastUpdateSat }}
                 </span>
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($regionalsStats as $rId => $stat)
                     <div
                         class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
                         <div>
                             <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">SAT:
-                                {{ $stat['name'] }}</p>
+                                {{ $stat['name'] }}
+                            </p>
                             <p class="text-2xl font-extrabold text-gray-900 dark:text-white mt-2">Bs.
-                                {{ number_format($stat['sat']['bob'], 2) }}</p>
+                                {{ number_format($stat['sat']['bob'], 2) }}
+                            </p>
                             <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Equivalente: <strong
                                     class="text-gray-800 dark:text-slate-200">$ {{ number_format($stat['sat']['usd'], 2) }}
                                     USD</strong></p>
@@ -376,6 +385,29 @@
                         </div>
                     </div>
                 @endforeach
+
+                <!-- Total Consolidado SAT -->
+                <div
+                    class="bg-slate-50 dark:bg-slate-800/80 rounded-xl shadow-sm border-2 border-slate-300 dark:border-slate-700 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                            TOTAL SAT CONSOLIDADO
+                        </p>
+                        <p class="text-2xl font-extrabold text-gray-900 dark:text-white mt-2">Bs.
+                            {{ number_format($totalSatBob, 2) }}
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Equivalente: <strong
+                                class="text-gray-800 dark:text-slate-200">$ {{ number_format($totalSatUsd, 2) }}
+                                USD</strong></p>
+                    </div>
+                    <div class="p-3 bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

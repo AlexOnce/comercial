@@ -26,8 +26,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
-                    <div class="flex-shrink-0 flex items-center gap-2">
-                        <img src="{{ asset('image.png') }}" alt="Logo" class="w-8 h-8 object-contain">
+                    <div class="flex-shrink-0 flex items-center gap-2.5">
+                        <img src="{{ asset('logotam-light.png') }}" alt="Logo TAMep" class="h-8 w-auto object-contain dark:hidden">
+                        <img src="{{ asset('logotam.png') }}" alt="Logo TAMep" class="h-8 w-auto object-contain hidden dark:block">
                         <span class="font-bold text-xl text-gray-800 dark:text-slate-100 tracking-tight">Portal Comercial TAMep</span>
                     </div>
                 </div>
