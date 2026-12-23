@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class GlobalStatsOverview extends StatsOverviewWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     public function getHeading(): ?string
     {

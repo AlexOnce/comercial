@@ -24,7 +24,7 @@ class ConfiguracionSAT extends Page
     protected static ?string $title = 'Configuración SAT';
     protected static ?string $navigationLabel = 'Configuración SAT';
     protected static \UnitEnum|string|null $navigationGroup = 'Servicios SAT';
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {
