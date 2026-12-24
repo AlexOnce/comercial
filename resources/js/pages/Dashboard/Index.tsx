@@ -309,7 +309,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`Pasajes ${formatBs(kpis.comercial.ingreso_pasajes, true)} · Carga ${formatBs(kpis.carga.ingresos_bs, true)} · Chárter ${formatBs(kpis.charter.ingreso, true)}`}
                     tone="emerald"
                     icon={<Banknote className="h-5 w-5" />}
-                    href="/admin/kpis"
+                    href="/app/analisis/kpis"
                 />
                 <KpiCard
                     label="Egresos Operativos"
@@ -340,7 +340,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     tone={occTone}
                     badge="Meta 70%"
                     icon={<Gauge className="h-5 w-5" />}
-                    href="/admin/reporte-ocupacion"
+                    href="/app/analisis/ocupacion"
                 />
             </section>
 
@@ -554,7 +554,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`${kpis.charter.contratos} contratos · Margen ${formatPct(kpis.charter.margen)}`}
                     tone="indigo"
                     icon={<Plane className="h-4 w-4" />}
-                    href="/admin/reporte-charter"
+                    href="/app/analisis/charter"
                 />
                 <KpiCard
                     label="Carga Transportada"
@@ -576,7 +576,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                             <ArrowDownRight className="h-4 w-4" />
                         )
                     }
-                    href="/admin/kpis"
+                    href="/app/analisis/kpis"
                 />
             </section>
 

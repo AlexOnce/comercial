@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\App\AnalisisController;
 use App\Http\Controllers\App\ArrendamientosController;
 use App\Http\Controllers\App\CargaController;
 use App\Http\Controllers\App\CombustibleController;
@@ -101,5 +102,14 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
         Route::post('/pdf/confirm', [PasajerosController::class, 'confirmPdfs'])->name('pdf.confirm');
 
         Route::get('/reporte', [PasajerosController::class, 'reporte'])->name('reporte');
+    });
+
+    // Módulo 6B: Análisis y KPIs
+    Route::prefix('analisis')->name('analisis.')->group(function () {
+        Route::get('/kpis', [AnalisisController::class, 'kpis'])->name('kpis');
+        Route::get('/ocupacion', [AnalisisController::class, 'ocupacion'])->name('ocupacion');
+        Route::get('/trafico-tarifas', [AnalisisController::class, 'traficoTarifas'])->name('trafico-tarifas');
+        Route::get('/especiales', [AnalisisController::class, 'especiales'])->name('especiales');
+        Route::get('/charter', [AnalisisController::class, 'charter'])->name('charter');
     });
 });
