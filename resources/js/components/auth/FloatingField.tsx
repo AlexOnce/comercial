@@ -29,7 +29,7 @@ export function FloatingField({ id, label, icon, rightElement, error, ...inputPr
                     id={id}
                     {...inputProps}
                     className={cn(
-                        'w-full rounded-xl border bg-[#040a17]/85 py-3 pl-10 text-sm font-medium text-white placeholder-slate-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] transition-all duration-200 focus:bg-[#050d1e] focus:outline-none',
+                        'w-full rounded-xl border bg-[#040a17]/85 py-2.5 pl-10 text-sm font-medium text-white placeholder-slate-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] transition-all duration-200 focus:bg-[#050d1e] focus:outline-none',
                         rightElement ? 'pr-11' : 'pr-4',
                         error
                             ? 'border-rose-500/60 focus:border-rose-400 focus:ring-3 focus:ring-rose-500/20'

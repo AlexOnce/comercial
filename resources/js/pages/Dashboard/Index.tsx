@@ -239,7 +239,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
 
     return (
         <AppLayout
-            title="Inicio · Panel Ejecutivo"
+            title="Inicio"
             subtitle={`Resumen operativo y financiero consolidado · Vuelos hasta ${lastDates.vuelos} · SAT hasta ${lastDates.sat}`}
         >
             <Head title="Inicio" />

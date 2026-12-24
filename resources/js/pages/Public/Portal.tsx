@@ -366,7 +366,7 @@ export default function PublicPortal({
                                 className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-sky-700"
                             >
                                 <LayoutDashboard className="h-3.5 w-3.5" />
-                                <span>Panel Ejecutivo</span>
+                                <span>Ir al Sistema</span>
                             </Link>
                         ) : (
                             <Link
@@ -801,7 +801,7 @@ export default function PublicPortal({
                             <KpiCard
                                 label="Servicios SAT (Egreso)"
                                 value={formatBs(stats.totalServices)}
-                                subtext={`Equivalente: $ ${formatNumber(stats.totalSatUsd, 2)} USD en ${regionalsStats.length} regionales`}
+                                subtext={`Total consolidado en ${regionalsStats.length} regionales NAABOL`}
                                 tone="rose"
                                 icon={<Wrench className="h-4 w-4" />}
                             />
@@ -935,9 +935,6 @@ export default function PublicPortal({
                                                     />
                                                 </div>
                                             </div>
-                                            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
-                                                Equivalente: <strong className="text-slate-700 dark:text-slate-200">$ {formatNumber(reg.usd, 2)} USD</strong>
-                                            </p>
                                         </div>
                                     );
                                 })}
@@ -956,7 +953,7 @@ export default function PublicPortal({
                                         <div className="text-right">
                                             <span className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs dark:bg-slate-900 dark:text-slate-200">
                                                 <FileSpreadsheet className="h-3.5 w-3.5 text-rose-500" />
-                                                $ {formatNumber(stats.totalSatUsd, 2)} USD
+                                                {regionalsStats.length} regionales NAABOL
                                             </span>
                                         </div>
                                     </div>

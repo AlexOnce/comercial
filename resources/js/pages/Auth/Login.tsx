@@ -9,7 +9,6 @@ import {
     Loader2,
     Lock,
     Mail,
-    Radio,
     ShieldCheck,
 } from 'lucide-react';
 import type { SharedPageProps } from '@/types';
@@ -36,14 +35,14 @@ export default function AuthLogin() {
     };
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#040917] text-white selection:bg-sky-500 selection:text-white">
+        <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#040917] text-white selection:bg-sky-500 selection:text-white sm:h-dvh sm:overflow-hidden">
             <Head title="Iniciar Sesión · TAMep Comercial" />
 
             {/* Interactive Bolivia Airspace + Dual Spotlight Canvas */}
             <BoliviaFlightCanvas />
 
             {/* Top Floating Bar */}
-            <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
+            <header className="relative z-20 mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
                 <Link
                     href="/"
                     className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#091326]/70 px-3.5 py-2 text-xs font-semibold text-slate-300 backdrop-blur-md transition-all hover:border-sky-400/40 hover:bg-[#0d1c38]/90 hover:text-white"
@@ -51,26 +50,15 @@ export default function AuthLogin() {
                     <ArrowLeft className="h-3.5 w-3.5 text-sky-400 transition-transform group-hover:-translate-x-0.5" />
                     <span>Portal Público</span>
                 </Link>
-
-                <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-[#091326]/70 px-3.5 py-1.5 text-[11px] font-semibold text-slate-300 backdrop-blur-md sm:inline-flex">
-                    <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                    </span>
-                    <Radio className="h-3.5 w-3.5 text-sky-400" />
-                    <span className="font-mono tracking-wide text-slate-200">
-                        LPB · CBB · VVI · CIJ · TDD · GYA
-                    </span>
-                </div>
             </header>
 
             {/* Centered Floating Glassmorphic Card */}
-            <main className="relative z-20 flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
-                <div className="w-full max-w-[425px]">
+            <main className="relative z-20 flex flex-1 items-center justify-center px-4 py-3 sm:px-6 sm:py-4">
+                <div className="w-full max-w-[410px]">
                     <SpotlightCard>
                         {/* Brand Header */}
-                        <div className="mb-7 text-center">
-                            <div className="relative mx-auto mb-5 inline-flex items-center justify-center">
+                        <div className="mb-5 text-center">
+                            <div className="relative mx-auto mb-3.5 inline-flex items-center justify-center">
                                 <div
                                     aria-hidden="true"
                                     className="absolute -inset-4 rounded-full bg-sky-500/15 blur-xl"
@@ -78,35 +66,35 @@ export default function AuthLogin() {
                                 <img
                                     src={assets.logoDark}
                                     alt="Logo TAMep"
-                                    className="relative h-12 w-auto object-contain drop-shadow-[0_0_16px_rgba(56,189,248,0.28)]"
+                                    className="relative h-10 w-auto object-contain drop-shadow-[0_0_16px_rgba(56,189,248,0.28)]"
                                 />
                             </div>
 
-                            <h1 className="bg-gradient-to-b from-white via-white to-slate-300 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-[26px]">
+                            <h1 className="bg-gradient-to-b from-white via-white to-slate-300 bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-2xl">
                                 Acceso al Sistema
                             </h1>
-                            <p className="mt-1.5 text-xs font-medium text-slate-400 sm:text-[13px]">
+                            <p className="mt-1 text-xs font-medium text-slate-400">
                                 Plataforma Comercial y de Operaciones · TAMep
                             </p>
                         </div>
 
                         {/* Flash / Auth Feedback */}
                         {flash?.info && (
-                            <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-sky-400/25 bg-sky-500/10 px-3.5 py-2.5 text-xs font-semibold text-sky-200">
+                            <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-sky-400/25 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-200">
                                 <ShieldCheck className="h-4 w-4 shrink-0 text-sky-400" />
                                 <span>{flash.info}</span>
                             </div>
                         )}
 
                         {(flash?.error || errors.email) && (
-                            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+                            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200">
                                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
                                 <span>{errors.email || flash?.error}</span>
                             </div>
                         )}
 
                         {/* Form */}
-                        <form onSubmit={handleSubmit} className="space-y-5">
+                        <form onSubmit={handleSubmit} className="space-y-4">
                             <FloatingField
                                 id="email"
                                 label="Correo Electrónico"
@@ -165,7 +153,7 @@ export default function AuthLogin() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="group/btn relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border border-sky-400/35 bg-gradient-to-r from-[#113178] via-[#1750b5] to-[#0284c7] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_32px_-8px_rgba(14,165,233,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/45 hover:shadow-[0_16px_40px_-8px_rgba(14,165,233,0.6)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="group/btn relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border border-sky-400/35 bg-gradient-to-r from-[#113178] via-[#1750b5] to-[#0284c7] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_32px_-8px_rgba(14,165,233,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/45 hover:shadow-[0_16px_40px_-8px_rgba(14,165,233,0.6)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {/* Shimmer Light Sweep */}
                                 <span
@@ -193,23 +181,12 @@ export default function AuthLogin() {
                                 </span>
                             </button>
                         </form>
-
-                        {/* Institutional Security Footer inside Card */}
-                        <div className="mt-7 flex items-center justify-between border-t border-white/[0.08] pt-4 text-[11px] text-slate-400">
-                            <span className="inline-flex items-center gap-1.5">
-                                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                                Auditoría activa
-                            </span>
-                            <span className="font-mono text-[10px] tracking-wider text-slate-500">
-                                EPTAM · BOLIVIA
-                            </span>
-                        </div>
                     </SpotlightCard>
                 </div>
             </main>
 
             {/* Minimal Bottom Institutional Copyright */}
-            <footer className="relative z-20 px-5 pb-5 text-center text-[11px] font-medium text-slate-500">
+            <footer className="relative z-20 shrink-0 px-5 pb-3.5 text-center text-[11px] font-medium text-slate-500">
                 &copy; {new Date().getFullYear()} TAMep · Transporte Aéreo Militar · Empresa Pública
             </footer>
         </div>

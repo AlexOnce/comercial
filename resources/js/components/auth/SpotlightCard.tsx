@@ -27,7 +27,7 @@ export function SpotlightCard({ children, className }: SpotlightCardProps) {
             onPointerMove={handlePointerMove}
             style={{ ['--cx' as string]: '50%', ['--cy' as string]: '0px' }}
             className={cn(
-                'group relative overflow-hidden rounded-3xl border border-white/[0.11] bg-[#091326]/78 p-7 shadow-[0_28px_80px_-16px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.06)] backdrop-blur-2xl transition-colors duration-300 hover:border-sky-400/25 sm:p-9',
+                'group relative overflow-hidden rounded-3xl border border-white/[0.11] bg-[#091326]/78 p-6 shadow-[0_28px_80px_-16px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.06)] backdrop-blur-2xl transition-colors duration-300 hover:border-sky-400/25 sm:p-7',
                 className,
             )}
         >
