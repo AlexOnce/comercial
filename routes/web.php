@@ -2,18 +2,27 @@
 
 use App\Http\Controllers\App\AnalisisController;
 use App\Http\Controllers\App\ArrendamientosController;
+use App\Http\Controllers\App\AuthController;
 use App\Http\Controllers\App\CargaController;
 use App\Http\Controllers\App\CombustibleController;
 use App\Http\Controllers\App\ConfiguracionController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\OperativaController;
 use App\Http\Controllers\App\PasajerosController;
+use App\Http\Controllers\App\PublicPortalController;
 use App\Http\Controllers\App\SatController;
 use App\Http\Controllers\App\SeguridadController;
-use App\Livewire\PublicFlights;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', PublicFlights::class);
+// Portal Público (React + Inertia)
+Route::get('/', PublicPortalController::class)->name('portal.public');
+
+// Autenticación React + Inertia
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');

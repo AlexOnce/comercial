@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     Building2,
@@ -12,6 +12,7 @@ import {
     Flame,
     Globe,
     LayoutDashboard,
+    LogOut,
     Menu,
     Monitor,
     Moon,
@@ -418,18 +419,30 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
                     ))}
             </nav>
 
-            {/* Footer coexistence bridge */}
-            <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
+            {/* Footer actions */}
+            <div className="shrink-0 space-y-2 border-t border-slate-200 p-3 dark:border-slate-800">
+                <button
+                    type="button"
+                    onClick={() => router.post('/logout')}
+                    className={cn(
+                        'flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70',
+                        collapsed && !isMobile && 'px-2',
+                    )}
+                    title="Cerrar sesión"
+                >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" />
+                    {(!collapsed || isMobile) && <span>Cerrar Sesión</span>}
+                </button>
                 <a
                     href={assets.adminUrl}
                     className={cn(
-                        'flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800',
+                        'flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
                         collapsed && !isMobile && 'px-2',
                     )}
-                    title="Ir al Panel Filament (/admin)"
+                    title="Respaldo Filament (/admin)"
                 >
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                    {(!collapsed || isMobile) && <span>Panel Filament (/admin)</span>}
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                    {(!collapsed || isMobile) && <span>Respaldo Filament</span>}
                 </a>
             </div>
         </div>
@@ -485,13 +498,13 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                        <a
-                            href={assets.publicUrl}
+                        <Link
+                            href="/"
                             className="hidden items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 md:inline-flex dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                         >
                             <Globe className="h-3.5 w-3.5" />
                             Portal Público
-                        </a>
+                        </Link>
 
                         {/* Theme Switcher */}
                         <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 dark:border-slate-700 dark:bg-slate-800/80">
@@ -536,7 +549,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
                             </button>
                         </div>
 
-                        {/* User Chip */}
+                        {/* User Chip + Logout */}
                         {auth.user && (
                             <div className="hidden items-center gap-2.5 border-l border-slate-200 pl-3 sm:flex dark:border-slate-700">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-600 text-xs font-extrabold text-white">
@@ -550,6 +563,15 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
                                         {ROLE_LABELS[auth.user.role] ?? auth.user.role}
                                     </div>
                                 </div>
+                                <button
+                                    type="button"
+                                    onClick={() => router.post('/logout')}
+                                    title="Cerrar sesión"
+                                    aria-label="Cerrar sesión"
+                                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                >
+                                    <LogOut className="h-4 w-4" />
+                                </button>
                             </div>
                         )}
                     </div>
