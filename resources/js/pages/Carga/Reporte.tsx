@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     Bar,
@@ -573,12 +573,12 @@ export default function CargaReporte(props: ReporteCargaProps) {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-left text-[11px]">
+                        <table className="w-max min-w-full border-collapse text-left text-xs">
                             <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-400">
                                 <tr>
                                     <th
                                         rowSpan={matrixView === 'both' ? 2 : 1}
-                                        className="sticky left-0 z-20 min-w-[180px] border-r border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800"
+                                        className="sticky left-0 z-20 min-w-[190px] whitespace-nowrap border-r border-slate-200 bg-slate-50 px-4 py-2.5 shadow-[2px_0_6px_-2px_rgba(15,23,42,0.08)] dark:border-slate-700 dark:bg-slate-800"
                                     >
                                         Origen → Destino
                                     </th>
@@ -586,7 +586,7 @@ export default function CargaReporte(props: ReporteCargaProps) {
                                         <th
                                             key={m.mes}
                                             colSpan={matrixView === 'both' ? 2 : 1}
-                                            className="border-r border-slate-200 px-2 py-2 text-center dark:border-slate-700"
+                                            className="whitespace-nowrap border-r border-slate-200 px-3 py-2 text-center dark:border-slate-700"
                                         >
                                             <Link
                                                 href={`/app/carga/registro?anio=${filters.year}&mes=${m.mes}`}
@@ -599,36 +599,30 @@ export default function CargaReporte(props: ReporteCargaProps) {
                                     ))}
                                     <th
                                         colSpan={matrixView === 'both' ? 3 : 2}
-                                        className="sticky right-0 z-20 border-l border-slate-300 bg-slate-100 px-3 py-2 text-center text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        className="whitespace-nowrap border-l-2 border-slate-300 bg-slate-100 px-3 py-2 text-center text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
                                     >
                                         Totales
                                     </th>
                                 </tr>
                                 {matrixView === 'both' && (
-                                    <tr className="border-t border-slate-200 bg-slate-100/70 text-[9px] dark:border-slate-700 dark:bg-slate-800/60">
+                                    <tr className="border-t border-slate-200 bg-slate-100/70 text-[10px] dark:border-slate-700 dark:bg-slate-800/60">
                                         {months.map((m) => (
-                                            <th
-                                                key={`${m.mes}-sub`}
-                                                colSpan={2}
-                                                className="border-r border-slate-200 p-0 dark:border-slate-700"
-                                            >
-                                                <div className="grid grid-cols-2">
-                                                    <span className="border-r border-slate-200/70 px-2 py-1.5 text-right dark:border-slate-700">
-                                                        Kg
-                                                    </span>
-                                                    <span className="px-2 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
-                                                        Bs.
-                                                    </span>
-                                                </div>
-                                            </th>
+                                            <Fragment key={`${m.mes}-sub`}>
+                                                <th className="min-w-[82px] whitespace-nowrap border-r border-slate-200/70 px-3 py-1.5 text-right font-semibold dark:border-slate-700">
+                                                    Kg
+                                                </th>
+                                                <th className="min-w-[104px] whitespace-nowrap border-r border-slate-200 px-3 py-1.5 text-right font-semibold text-emerald-700 dark:border-slate-700 dark:text-emerald-400">
+                                                    Bs.
+                                                </th>
+                                            </Fragment>
                                         ))}
-                                        <th className="border-l border-slate-300 bg-slate-100 px-2.5 py-1.5 text-right dark:border-slate-700 dark:bg-slate-800">
+                                        <th className="min-w-[96px] whitespace-nowrap border-l-2 border-slate-300 bg-slate-100 px-3 py-1.5 text-right dark:border-slate-600 dark:bg-slate-800">
                                             Peso Kg
                                         </th>
-                                        <th className="bg-slate-100 px-2.5 py-1.5 text-right text-emerald-700 dark:bg-slate-800 dark:text-emerald-400">
+                                        <th className="min-w-[122px] whitespace-nowrap bg-slate-100 px-3 py-1.5 text-right text-emerald-700 dark:bg-slate-800 dark:text-emerald-400">
                                             Ingresos Bs.
                                         </th>
-                                        <th className="bg-slate-100 px-2.5 py-1.5 text-right dark:bg-slate-800">
+                                        <th className="min-w-[74px] whitespace-nowrap bg-slate-100 px-3 py-1.5 text-right dark:bg-slate-800">
                                             Bs./Kg
                                         </th>
                                     </tr>
@@ -641,7 +635,7 @@ export default function CargaReporte(props: ReporteCargaProps) {
                                         key={row.label}
                                         className="hover:bg-sky-50/40 dark:hover:bg-sky-950/20"
                                     >
-                                        <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+                                        <td className="sticky left-0 z-10 whitespace-nowrap border-r border-slate-200 bg-white px-4 py-2.5 shadow-[2px_0_6px_-2px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-slate-900">
                                             <div className="font-extrabold text-slate-900 dark:text-white">
                                                 {row.label}
                                             </div>
@@ -654,36 +648,30 @@ export default function CargaReporte(props: ReporteCargaProps) {
                                             const cell = row.months[String(m.mes)] ?? { peso: 0, ingresos: 0 };
                                             if (matrixView === 'both') {
                                                 return (
-                                                    <td
-                                                        key={m.mes}
-                                                        colSpan={2}
-                                                        className="border-r border-slate-100 p-0 dark:border-slate-800/60"
-                                                    >
-                                                        <div className="grid grid-cols-2">
-                                                            <span
-                                                                className={cn(
-                                                                    'border-r border-slate-100 px-2 py-2.5 text-right dark:border-slate-800/60',
-                                                                    cell.peso > 0
-                                                                        ? 'text-slate-700 dark:text-slate-300'
-                                                                        : 'text-slate-300 dark:text-slate-700',
-                                                                )}
-                                                            >
-                                                                {cell.peso > 0 ? formatNumber(cell.peso, 1) : '—'}
-                                                            </span>
-                                                            <span
-                                                                className={cn(
-                                                                    'px-2 py-2.5 text-right',
-                                                                    cell.ingresos > 0
-                                                                        ? 'font-semibold text-emerald-700 dark:text-emerald-400'
-                                                                        : 'text-slate-300 dark:text-slate-700',
-                                                                )}
-                                                            >
-                                                                {cell.ingresos > 0
-                                                                    ? formatNumber(cell.ingresos, 2)
-                                                                    : '—'}
-                                                            </span>
-                                                        </div>
-                                                    </td>
+                                                    <Fragment key={m.mes}>
+                                                        <td
+                                                            className={cn(
+                                                                'whitespace-nowrap border-r border-slate-100 px-3 py-2.5 text-right dark:border-slate-800/60',
+                                                                cell.peso > 0
+                                                                    ? 'text-slate-700 dark:text-slate-300'
+                                                                    : 'text-slate-300 dark:text-slate-700',
+                                                            )}
+                                                        >
+                                                            {cell.peso > 0 ? formatNumber(cell.peso, 1) : '—'}
+                                                        </td>
+                                                        <td
+                                                            className={cn(
+                                                                'whitespace-nowrap border-r border-slate-200/80 px-3 py-2.5 text-right dark:border-slate-700/80',
+                                                                cell.ingresos > 0
+                                                                    ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                                                                    : 'text-slate-300 dark:text-slate-700',
+                                                            )}
+                                                        >
+                                                            {cell.ingresos > 0
+                                                                ? formatNumber(cell.ingresos, 2)
+                                                                : '—'}
+                                                        </td>
+                                                    </Fragment>
                                                 );
                                             }
                                             const val = matrixView === 'ingresos' ? cell.ingresos : cell.peso;
@@ -691,7 +679,7 @@ export default function CargaReporte(props: ReporteCargaProps) {
                                                 <td
                                                     key={m.mes}
                                                     className={cn(
-                                                        'border-r border-slate-100 px-2.5 py-2.5 text-right dark:border-slate-800/60',
+                                                        'min-w-[104px] whitespace-nowrap border-r border-slate-100 px-3 py-2.5 text-right dark:border-slate-800/60',
                                                         val > 0
                                                             ? matrixView === 'ingresos'
                                                                 ? 'font-semibold text-emerald-700 dark:text-emerald-400'
@@ -708,24 +696,24 @@ export default function CargaReporte(props: ReporteCargaProps) {
 
                                         {matrixView === 'both' ? (
                                             <>
-                                                <td className="border-l border-slate-200 bg-slate-50/80 px-2.5 py-2.5 text-right font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-100">
+                                                <td className="whitespace-nowrap border-l-2 border-slate-300 bg-slate-50/80 px-3 py-2.5 text-right font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800/40 dark:text-slate-100">
                                                     {formatNumber(row.total_peso, 2)}
                                                 </td>
-                                                <td className="bg-slate-50/80 px-2.5 py-2.5 text-right font-extrabold text-emerald-700 dark:bg-slate-800/40 dark:text-emerald-400">
+                                                <td className="whitespace-nowrap bg-slate-50/80 px-3 py-2.5 text-right font-extrabold text-emerald-700 dark:bg-slate-800/40 dark:text-emerald-400">
                                                     {formatBs(row.total_ingresos)}
                                                 </td>
-                                                <td className="bg-slate-50/80 px-2.5 py-2.5 text-right text-slate-500 dark:bg-slate-800/40 dark:text-slate-400">
+                                                <td className="whitespace-nowrap bg-slate-50/80 px-3 py-2.5 text-right text-slate-500 dark:bg-slate-800/40 dark:text-slate-400">
                                                     {formatNumber(row.bs_per_kg, 2)}
                                                 </td>
                                             </>
                                         ) : (
                                             <>
-                                                <td className="border-l border-slate-200 bg-slate-50/80 px-3 py-2.5 text-right font-extrabold text-slate-900 dark:border-slate-700 dark:bg-slate-800/40 dark:text-white">
+                                                <td className="whitespace-nowrap border-l-2 border-slate-300 bg-slate-50/80 px-3 py-2.5 text-right font-extrabold text-slate-900 dark:border-slate-600 dark:bg-slate-800/40 dark:text-white">
                                                     {matrixView === 'ingresos'
                                                         ? formatBs(row.total_ingresos)
                                                         : `${formatNumber(row.total_peso, 2)} Kg`}
                                                 </td>
-                                                <td className="bg-slate-50/80 px-2.5 py-2.5 text-right text-slate-500 dark:bg-slate-800/40 dark:text-slate-400">
+                                                <td className="whitespace-nowrap bg-slate-50/80 px-3 py-2.5 text-right text-slate-500 dark:bg-slate-800/40 dark:text-slate-400">
                                                     Bs. {formatNumber(row.bs_per_kg, 2)}/Kg
                                                 </td>
                                             </>
@@ -736,33 +724,27 @@ export default function CargaReporte(props: ReporteCargaProps) {
 
                             <tfoot className="border-t-2 border-slate-300 bg-slate-100 font-black tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                                 <tr>
-                                    <td className="sticky left-0 z-20 border-r border-slate-300 bg-slate-100 px-4 py-3 text-xs uppercase dark:border-slate-700 dark:bg-slate-800">
+                                    <td className="sticky left-0 z-20 whitespace-nowrap border-r border-slate-300 bg-slate-100 px-4 py-3 text-xs uppercase shadow-[2px_0_6px_-2px_rgba(15,23,42,0.08)] dark:border-slate-700 dark:bg-slate-800">
                                         Totales
                                     </td>
                                     {months.map((m) => {
                                         const t = totalsByMonth[String(m.mes)] ?? { peso: 0, ingresos: 0 };
                                         if (matrixView === 'both') {
                                             return (
-                                                <td
-                                                    key={m.mes}
-                                                    colSpan={2}
-                                                    className="border-r border-slate-200 p-0 dark:border-slate-700"
-                                                >
-                                                    <div className="grid grid-cols-2">
-                                                        <span className="border-r border-slate-200 px-2 py-3 text-right dark:border-slate-700">
-                                                            {t.peso > 0 ? formatNumber(t.peso, 1) : '—'}
-                                                        </span>
-                                                        <span className="px-2 py-3 text-right text-emerald-700 dark:text-emerald-400">
-                                                            {t.ingresos > 0 ? formatNumber(t.ingresos, 2) : '—'}
-                                                        </span>
-                                                    </div>
-                                                </td>
+                                                <Fragment key={m.mes}>
+                                                    <td className="whitespace-nowrap border-r border-slate-200 px-3 py-3 text-right dark:border-slate-700">
+                                                        {t.peso > 0 ? formatNumber(t.peso, 1) : '—'}
+                                                    </td>
+                                                    <td className="whitespace-nowrap border-r border-slate-300/80 px-3 py-3 text-right text-emerald-700 dark:border-slate-600 dark:text-emerald-400">
+                                                        {t.ingresos > 0 ? formatNumber(t.ingresos, 2) : '—'}
+                                                    </td>
+                                                </Fragment>
                                             );
                                         }
                                         return (
                                             <td
                                                 key={m.mes}
-                                                className="border-r border-slate-200 px-2.5 py-3 text-right dark:border-slate-700"
+                                                className="whitespace-nowrap border-r border-slate-200 px-3 py-3 text-right dark:border-slate-700"
                                             >
                                                 {matrixView === 'ingresos'
                                                     ? t.ingresos > 0
@@ -776,24 +758,24 @@ export default function CargaReporte(props: ReporteCargaProps) {
                                     })}
                                     {matrixView === 'both' ? (
                                         <>
-                                            <td className="border-l border-slate-300 px-2.5 py-3 text-right dark:border-slate-700">
+                                            <td className="whitespace-nowrap border-l-2 border-slate-300 px-3 py-3 text-right dark:border-slate-600">
                                                 {formatNumber(grandTotal.peso, 2)}
                                             </td>
-                                            <td className="bg-emerald-600 px-2.5 py-3 text-right text-white">
+                                            <td className="whitespace-nowrap bg-emerald-600 px-3 py-3 text-right text-white">
                                                 {formatBs(grandTotal.ingresos)}
                                             </td>
-                                            <td className="px-2.5 py-3 text-right">
+                                            <td className="whitespace-nowrap px-3 py-3 text-right">
                                                 {formatNumber(grandTotal.bs_per_kg, 2)}
                                             </td>
                                         </>
                                     ) : (
                                         <>
-                                            <td className="border-l border-slate-300 bg-emerald-600 px-3 py-3 text-right text-white dark:border-slate-700">
+                                            <td className="whitespace-nowrap border-l-2 border-slate-300 bg-emerald-600 px-3 py-3 text-right text-white dark:border-slate-600">
                                                 {matrixView === 'ingresos'
                                                     ? formatBs(grandTotal.ingresos)
                                                     : `${formatNumber(grandTotal.peso, 2)} Kg`}
                                             </td>
-                                            <td className="px-2.5 py-3 text-right">
+                                            <td className="whitespace-nowrap px-3 py-3 text-right">
                                                 Bs. {formatNumber(grandTotal.bs_per_kg, 2)}/Kg
                                             </td>
                                         </>
