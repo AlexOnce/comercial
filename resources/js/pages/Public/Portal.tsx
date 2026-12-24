@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Area,
@@ -239,8 +239,18 @@ export default function PublicPortal({
     const { mode, setMode, isDark } = useTheme();
 
     const [searchInput, setSearchInput] = useState(filters.search);
+    const [routeInput, setRouteInput] = useState(filters.route);
+    const [dateFromInput, setDateFromInput] = useState(filters.dateFrom);
+    const [dateToInput, setDateToInput] = useState(filters.dateTo);
     const [financeMode, setFinanceMode] = useState<'resumen' | 'desglose'>('resumen');
     const [arrChartMode, setArrChartMode] = useState<'aeropuerto' | 'mensual'>('aeropuerto');
+
+    useEffect(() => {
+        setSearchInput(filters.search);
+        setRouteInput(filters.route);
+        setDateFromInput(filters.dateFrom);
+        setDateToInput(filters.dateTo);
+    }, [filters.search, filters.route, filters.dateFrom, filters.dateTo]);
 
     const axisStroke = isDark ? '#94a3b8' : '#64748b';
     const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
@@ -266,10 +276,32 @@ export default function PublicPortal({
         });
     };
 
+    const handleSearchSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        const hasCustomDates = Boolean(dateFromInput || dateToInput);
+        applyFilter({
+            search: searchInput.trim(),
+            route: routeInput,
+            dateFrom: dateFromInput,
+            dateTo: dateToInput,
+            anio: hasCustomDates ? 'todos' : filters.anio,
+            page: 1,
+        });
+    };
+
     const clearFilters = () => {
         setSearchInput('');
+        setRouteInput('');
+        setDateFromInput('');
+        setDateToInput('');
         router.get('/', {}, { preserveState: true, preserveScroll: true, replace: true });
     };
+
+    const hasPendingDraftChanges =
+        searchInput.trim() !== filters.search ||
+        routeInput !== filters.route ||
+        dateFromInput !== filters.dateFrom ||
+        dateToInput !== filters.dateTo;
 
     const hasActiveFilters = Boolean(
         (filters.anio && filters.anio !== 'todos') ||
@@ -447,10 +479,10 @@ export default function PublicPortal({
 
             {/* Main Content */}
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
-                {/* Unified Top Filter Bar */}
+                {/* Unified Top Filter Bar (explicit Buscar submit) */}
                 <Card className="mb-6 p-4">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                        <div>
+                    <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+                        <div className="lg:col-span-2">
                             <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Nro. Vuelo
                             </label>
@@ -460,24 +492,20 @@ export default function PublicPortal({
                                     type="text"
                                     value={searchInput}
                                     onChange={(e) => setSearchInput(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && applyFilter({ search: searchInput, page: 1 })}
-                                    onBlur={() =>
-                                        searchInput !== filters.search && applyFilter({ search: searchInput, page: 1 })
-                                    }
                                     placeholder="Ej: 101"
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs font-semibold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-xs font-semibold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                 />
                             </div>
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-3">
                             <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Ruta
                             </label>
                             <select
-                                value={filters.route}
-                                onChange={(e) => applyFilter({ route: e.target.value, page: 1 })}
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                value={routeInput}
+                                onChange={(e) => setRouteInput(e.target.value)}
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                             >
                                 <option value="">Todas las Rutas</option>
                                 {availableRoutes.map((r) => (
@@ -488,42 +516,53 @@ export default function PublicPortal({
                             </select>
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-2">
                             <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Desde Fecha
                             </label>
                             <input
                                 type="date"
-                                value={filters.dateFrom}
-                                onChange={(e) => applyFilter({ dateFrom: e.target.value, anio: 'todos', page: 1 })}
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                value={dateFromInput}
+                                onChange={(e) => setDateFromInput(e.target.value)}
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                             />
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-2">
                             <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Hasta Fecha
                             </label>
                             <input
                                 type="date"
-                                value={filters.dateTo}
-                                onChange={(e) => applyFilter({ dateTo: e.target.value, anio: 'todos', page: 1 })}
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                value={dateToInput}
+                                onChange={(e) => setDateToInput(e.target.value)}
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                             />
                         </div>
 
-                        <div className="flex items-end">
+                        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-3">
+                            <button
+                                type="submit"
+                                className={cn(
+                                    'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-sky-700',
+                                    hasPendingDraftChanges && 'ring-2 ring-sky-400/60 ring-offset-1 dark:ring-offset-slate-900',
+                                )}
+                            >
+                                <Search className="h-3.5 w-3.5" />
+                                Buscar
+                            </button>
                             <button
                                 type="button"
-                                disabled={!hasActiveFilters}
+                                disabled={!hasActiveFilters && !hasPendingDraftChanges}
                                 onClick={clearFilters}
-                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                title="Limpiar todos los filtros"
+                                className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             >
                                 <RotateCcw className="h-3.5 w-3.5" />
-                                Limpiar Filtros
+                                Limpiar
                             </button>
                         </div>
-                    </div>
+                    </form>
                 </Card>
 
                 {/* 1. HERO GLOBAL KPIs */}
