@@ -4,10 +4,12 @@ use App\Http\Controllers\App\AnalisisController;
 use App\Http\Controllers\App\ArrendamientosController;
 use App\Http\Controllers\App\CargaController;
 use App\Http\Controllers\App\CombustibleController;
+use App\Http\Controllers\App\ConfiguracionController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\OperativaController;
 use App\Http\Controllers\App\PasajerosController;
 use App\Http\Controllers\App\SatController;
+use App\Http\Controllers\App\SeguridadController;
 use App\Livewire\PublicFlights;
 use Illuminate\Support\Facades\Route;
 
@@ -111,5 +113,39 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
         Route::get('/trafico-tarifas', [AnalisisController::class, 'traficoTarifas'])->name('trafico-tarifas');
         Route::get('/especiales', [AnalisisController::class, 'especiales'])->name('especiales');
         Route::get('/charter', [AnalisisController::class, 'charter'])->name('charter');
+    });
+
+    // Módulo 7A: Configuración Comercial (Rutas, Matriz Tarifaria y Catálogos Tarifarios)
+    Route::prefix('configuracion')->name('configuracion.')->group(function () {
+        Route::get('/rutas', [ConfiguracionController::class, 'rutas'])->name('rutas');
+        Route::post('/rutas', [ConfiguracionController::class, 'storeRuta'])->name('rutas.store');
+        Route::put('/rutas/{ruta}', [ConfiguracionController::class, 'updateRuta'])->name('rutas.update');
+        Route::post('/rutas/orden', [ConfiguracionController::class, 'reorderRutas'])->name('rutas.reorder');
+        Route::delete('/rutas/{ruta}', [ConfiguracionController::class, 'destroyRuta'])->name('rutas.destroy');
+
+        Route::get('/matriz-tarifaria', [ConfiguracionController::class, 'matrizTarifaria'])->name('matriz');
+        Route::post('/tarifas/celda', [ConfiguracionController::class, 'saveTarifaCell'])->name('tarifas.celda');
+
+        Route::post('/grupos', [ConfiguracionController::class, 'storeGrupo'])->name('grupos.store');
+        Route::put('/grupos/{grupo}', [ConfiguracionController::class, 'updateGrupo'])->name('grupos.update');
+        Route::delete('/grupos/{grupo}', [ConfiguracionController::class, 'destroyGrupo'])->name('grupos.destroy');
+
+        Route::post('/clases', [ConfiguracionController::class, 'storeClase'])->name('clases.store');
+        Route::put('/clases/{clase}', [ConfiguracionController::class, 'updateClase'])->name('clases.update');
+        Route::delete('/clases/{clase}', [ConfiguracionController::class, 'destroyClase'])->name('clases.destroy');
+
+        Route::post('/tipos', [ConfiguracionController::class, 'storeTipo'])->name('tipos.store');
+        Route::put('/tipos/{tipo}', [ConfiguracionController::class, 'updateTipo'])->name('tipos.update');
+        Route::delete('/tipos/{tipo}', [ConfiguracionController::class, 'destroyTipo'])->name('tipos.destroy');
+    });
+
+    // Módulo 7B: Seguridad (Usuarios y Logs de Auditoría — Solo Admin)
+    Route::prefix('seguridad')->name('seguridad.')->group(function () {
+        Route::get('/usuarios', [SeguridadController::class, 'usuarios'])->name('usuarios');
+        Route::post('/usuarios', [SeguridadController::class, 'storeUsuario'])->name('usuarios.store');
+        Route::put('/usuarios/{usuario}', [SeguridadController::class, 'updateUsuario'])->name('usuarios.update');
+        Route::delete('/usuarios/{usuario}', [SeguridadController::class, 'destroyUsuario'])->name('usuarios.destroy');
+
+        Route::get('/auditoria', [SeguridadController::class, 'auditoria'])->name('auditoria');
     });
 });

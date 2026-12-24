@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
                     'permissions' => [
                         'admin' => $user->isAdmin(),
                         'comercial' => $user->isAdmin() || $user->isComercial() || $user->isConsulta() || $user->isRevisor(),
+                        'configuracion' => $user->isAdmin() || $user->isComercial() || $user->isConsulta(),
                         'operaciones' => $user->isAdmin() || $user->isComercial() || $user->isCharter() || $user->isConsulta(),
                         'combustible' => $user->isAdmin() || $user->isCombustible() || $user->isConsulta(),
                         'carga' => $user->isAdmin() || $user->isCarga() || $user->isConsulta(),

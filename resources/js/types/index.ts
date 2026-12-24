@@ -1,6 +1,7 @@
 export interface AuthPermissions {
     admin: boolean;
     comercial: boolean;
+    configuracion: boolean;
     operaciones: boolean;
     combustible: boolean;
     carga: boolean;

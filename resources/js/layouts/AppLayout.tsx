@@ -256,18 +256,42 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
         },
         {
             title: 'Configuración Comercial',
-            show: Boolean(perms?.comercial),
+            show: Boolean(perms?.configuracion),
             items: [
-                { label: 'Rutas', href: '/admin/rutas', icon: <RouteIcon className="h-4 w-4" /> },
-                { label: 'Matriz Tarifaria', href: '/admin/estructura-tarifaria', icon: <FileSpreadsheet className="h-4 w-4" /> },
+                {
+                    label: 'Rutas',
+                    href: '/app/configuracion/rutas',
+                    icon: <RouteIcon className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Matriz Tarifaria',
+                    href: '/app/configuracion/matriz-tarifaria',
+                    icon: <FileSpreadsheet className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
         {
             title: 'Seguridad',
             show: Boolean(perms?.seguridad),
             items: [
-                { label: 'Usuarios', href: '/admin/users', icon: <Users className="h-4 w-4" /> },
-                { label: 'Logs de Auditoría', href: '/admin/audit-logs', icon: <ShieldCheck className="h-4 w-4" /> },
+                {
+                    label: 'Usuarios',
+                    href: '/app/seguridad/usuarios',
+                    icon: <Users className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Logs de Auditoría',
+                    href: '/app/seguridad/auditoria',
+                    icon: <ShieldCheck className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
     ];
