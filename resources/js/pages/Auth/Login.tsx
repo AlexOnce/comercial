@@ -9,23 +9,17 @@ import {
     Loader2,
     Lock,
     Mail,
-    Monitor,
-    Moon,
+    Radio,
     ShieldCheck,
-    Sun,
 } from 'lucide-react';
 import type { SharedPageProps } from '@/types';
-import { useTheme } from '@/hooks/useTheme';
-import { cn } from '@/lib/format';
+import { BoliviaFlightCanvas } from '@/components/auth/BoliviaFlightCanvas';
+import { SpotlightCard } from '@/components/auth/SpotlightCard';
+import { FloatingField } from '@/components/auth/FloatingField';
 
-interface LoginPageProps {
-    loginBackground: string;
-}
-
-export default function AuthLogin({ loginBackground }: LoginPageProps) {
+export default function AuthLogin() {
     const { props } = usePage<SharedPageProps>();
     const { assets, flash } = props;
-    const { mode, setMode, isDark } = useTheme();
     const [showPassword, setShowPassword] = useState(false);
 
     const { data, setData, post, processing, errors } = useForm({
@@ -42,279 +36,182 @@ export default function AuthLogin({ loginBackground }: LoginPageProps) {
     };
 
     return (
-        <div className="min-h-screen w-full bg-white text-slate-900 lg:grid lg:grid-cols-[minmax(440px,46%)_1fr] dark:bg-[#070d1b] dark:text-slate-100">
+        <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#040917] text-white selection:bg-sky-500 selection:text-white">
             <Head title="Iniciar Sesión · TAMep Comercial" />
 
-            {/* Mobile panoramic aviation header */}
-            <div className="relative h-44 w-full overflow-hidden sm:h-56 lg:hidden">
-                <img
-                    src={loginBackground}
-                    alt="TAMep Aeronave"
-                    className="h-full w-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-slate-950/35 to-slate-950/50 dark:from-[#070d1b]" />
-                <div className="absolute top-4 right-4 left-4 flex items-center justify-between">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-slate-950/75"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        Portal Público
-                    </Link>
-                    <div className="inline-flex items-center rounded-full bg-slate-950/55 p-0.5 backdrop-blur-md">
-                        <button
-                            type="button"
-                            onClick={() => setMode('light')}
-                            aria-label="Modo claro"
-                            className={cn(
-                                'rounded-full p-1.5 transition-colors',
-                                mode === 'light' ? 'bg-white text-amber-500' : 'text-slate-300 hover:text-white',
-                            )}
-                        >
-                            <Sun className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setMode('dark')}
-                            aria-label="Modo oscuro"
-                            className={cn(
-                                'rounded-full p-1.5 transition-colors',
-                                mode === 'dark' ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white',
-                            )}
-                        >
-                            <Moon className="h-3.5 w-3.5" />
-                        </button>
-                    </div>
+            {/* Interactive Bolivia Airspace + Dual Spotlight Canvas */}
+            <BoliviaFlightCanvas />
+
+            {/* Top Floating Bar */}
+            <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
+                <Link
+                    href="/"
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#091326]/70 px-3.5 py-2 text-xs font-semibold text-slate-300 backdrop-blur-md transition-all hover:border-sky-400/40 hover:bg-[#0d1c38]/90 hover:text-white"
+                >
+                    <ArrowLeft className="h-3.5 w-3.5 text-sky-400 transition-transform group-hover:-translate-x-0.5" />
+                    <span>Portal Público</span>
+                </Link>
+
+                <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-[#091326]/70 px-3.5 py-1.5 text-[11px] font-semibold text-slate-300 backdrop-blur-md sm:inline-flex">
+                    <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                    </span>
+                    <Radio className="h-3.5 w-3.5 text-sky-400" />
+                    <span className="font-mono tracking-wide text-slate-200">
+                        LPB · CBB · VVI · CIJ · TDD · GYA
+                    </span>
                 </div>
-            </div>
+            </header>
 
-            {/* Left Column: Clean Executive Form Workspace */}
-            <div className="relative flex flex-col justify-between px-6 py-6 sm:px-10 lg:px-12 lg:py-8 xl:px-16">
-                {/* Desktop Top Navigation */}
-                <div className="hidden items-center justify-between lg:flex">
-                    <Link
-                        href="/"
-                        className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:border-sky-300 hover:bg-sky-50/70 hover:text-sky-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:border-sky-800 dark:hover:text-sky-300"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-                        <span>Portal Público</span>
-                    </Link>
-
-                    {/* Theme Switcher */}
-                    <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 dark:border-slate-800 dark:bg-slate-900">
-                        <button
-                            type="button"
-                            onClick={() => setMode('light')}
-                            title="Modo claro"
-                            className={cn(
-                                'rounded-lg p-1.5 transition-colors',
-                                mode === 'light'
-                                    ? 'bg-white text-amber-500 shadow-xs dark:bg-slate-800'
-                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400',
-                            )}
-                        >
-                            <Sun className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setMode('dark')}
-                            title="Modo oscuro"
-                            className={cn(
-                                'rounded-lg p-1.5 transition-colors',
-                                mode === 'dark'
-                                    ? 'bg-slate-800 text-sky-400 shadow-xs'
-                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400',
-                            )}
-                        >
-                            <Moon className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setMode('system')}
-                            title="Tema del sistema"
-                            className={cn(
-                                'rounded-lg p-1.5 transition-colors',
-                                mode === 'system'
-                                    ? 'bg-white text-sky-600 shadow-xs dark:bg-slate-800 dark:text-sky-400'
-                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400',
-                            )}
-                        >
-                            <Monitor className="h-3.5 w-3.5" />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Centered Login Form */}
-                <div className="mx-auto my-auto w-full max-w-[390px] py-6 lg:py-10">
-                    {/* Brand Identity */}
-                    <div className="mb-8">
-                        <img
-                            src={isDark ? assets.logoDark : assets.logoLight}
-                            alt="Logo TAMep"
-                            className="h-11 w-auto object-contain"
-                        />
-                        <div className="mt-5 h-1 w-14 rounded-full bg-gradient-to-r from-amber-400 via-sky-500 to-blue-800" />
-                        <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
-                            Iniciar sesión
-                        </h1>
-                        <p className="mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                            Ingresa tus credenciales para acceder al sistema comercial y operativo.
-                        </p>
-                    </div>
-
-                    {/* Flash Notifications */}
-                    {flash?.info && (
-                        <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-semibold text-sky-800 dark:border-sky-900/80 dark:bg-sky-950/50 dark:text-sky-200">
-                            <ShieldCheck className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
-                            <span>{flash.info}</span>
-                        </div>
-                    )}
-
-                    {(flash?.error || errors.email) && (
-                        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-semibold text-rose-700 dark:border-rose-900/80 dark:bg-rose-950/50 dark:text-rose-200">
-                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                            <span>{errors.email || flash?.error}</span>
-                        </div>
-                    )}
-
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                        {/* Email Field */}
-                        <div>
-                            <label
-                                htmlFor="email"
-                                className="mb-1.5 block text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300"
-                            >
-                                Correo electrónico
-                            </label>
-                            <div className="relative">
-                                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    autoFocus
-                                    autoComplete="email"
-                                    value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
-                                    placeholder="nombre@tamep.bo"
-                                    className={cn(
-                                        'w-full rounded-xl border bg-slate-50/70 py-3 pr-4 pl-10 text-sm font-medium text-slate-900 placeholder-slate-400 transition-all focus:bg-white focus:ring-4 focus:outline-none dark:bg-slate-900/80 dark:text-white dark:placeholder-slate-500 dark:focus:bg-slate-900',
-                                        errors.email
-                                            ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15 dark:border-rose-700'
-                                            : 'border-slate-200 focus:border-sky-600 focus:ring-sky-500/15 dark:border-slate-800 dark:focus:border-sky-500',
-                                    )}
+            {/* Centered Floating Glassmorphic Card */}
+            <main className="relative z-20 flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+                <div className="w-full max-w-[425px]">
+                    <SpotlightCard>
+                        {/* Brand Header */}
+                        <div className="mb-7 text-center">
+                            <div className="relative mx-auto mb-5 inline-flex items-center justify-center">
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute -inset-4 rounded-full bg-sky-500/15 blur-xl"
+                                />
+                                <img
+                                    src={assets.logoDark}
+                                    alt="Logo TAMep"
+                                    className="relative h-12 w-auto object-contain drop-shadow-[0_0_16px_rgba(56,189,248,0.28)]"
                                 />
                             </div>
+
+                            <h1 className="bg-gradient-to-b from-white via-white to-slate-300 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-[26px]">
+                                Acceso al Sistema
+                            </h1>
+                            <p className="mt-1.5 text-xs font-medium text-slate-400 sm:text-[13px]">
+                                Plataforma Comercial y de Operaciones · TAMep
+                            </p>
                         </div>
 
-                        {/* Password Field */}
-                        <div>
-                            <label
-                                htmlFor="password"
-                                className="mb-1.5 block text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300"
-                            >
-                                Contraseña
-                            </label>
-                            <div className="relative">
-                                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    id="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    required
-                                    autoComplete="current-password"
-                                    value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
-                                    placeholder="Ingresa tu contraseña"
-                                    className={cn(
-                                        'w-full rounded-xl border bg-slate-50/70 py-3 pr-11 pl-10 text-sm font-medium text-slate-900 placeholder-slate-400 transition-all focus:bg-white focus:ring-4 focus:outline-none dark:bg-slate-900/80 dark:text-white dark:placeholder-slate-500 dark:focus:bg-slate-900',
-                                        errors.password
-                                            ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15 dark:border-rose-700'
-                                            : 'border-slate-200 focus:border-sky-600 focus:ring-sky-500/15 dark:border-slate-800 dark:focus:border-sky-500',
-                                    )}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword((v) => !v)}
-                                    tabIndex={-1}
-                                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                                >
-                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                </button>
+                        {/* Flash / Auth Feedback */}
+                        {flash?.info && (
+                            <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-sky-400/25 bg-sky-500/10 px-3.5 py-2.5 text-xs font-semibold text-sky-200">
+                                <ShieldCheck className="h-4 w-4 shrink-0 text-sky-400" />
+                                <span>{flash.info}</span>
                             </div>
-                            {errors.password && (
-                                <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
-                                    {errors.password}
-                                </p>
-                            )}
-                        </div>
+                        )}
 
-                        {/* Remember Row */}
-                        <div className="flex items-center justify-between gap-2 pt-0.5">
-                            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-600 select-none dark:text-slate-300">
-                                <input
-                                    type="checkbox"
-                                    checked={data.remember}
-                                    onChange={(e) => setData('remember', e.target.checked)}
-                                    className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 dark:border-slate-700 dark:bg-slate-900"
+                        {(flash?.error || errors.email) && (
+                            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                                <span>{errors.email || flash?.error}</span>
+                            </div>
+                        )}
+
+                        {/* Form */}
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <FloatingField
+                                id="email"
+                                label="Correo Electrónico"
+                                type="email"
+                                required
+                                autoFocus
+                                autoComplete="email"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                placeholder="usuario@tamep.bo"
+                                icon={<Mail className="h-4 w-4" />}
+                            />
+
+                            <FloatingField
+                                id="password"
+                                label="Contraseña"
+                                type={showPassword ? 'text' : 'password'}
+                                required
+                                autoComplete="current-password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                placeholder="••••••••••••"
+                                icon={<Lock className="h-4 w-4" />}
+                                error={errors.password}
+                                rightElement={
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((v) => !v)}
+                                        tabIndex={-1}
+                                        aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
+                                    >
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                }
+                            />
+
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-300 select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.remember}
+                                        onChange={(e) => setData('remember', e.target.checked)}
+                                        className="h-4 w-4 rounded border-white/20 bg-[#040a17] text-sky-500 focus:ring-sky-500 focus:ring-offset-0"
+                                    />
+                                    <span>Mantener sesión iniciada</span>
+                                </label>
+
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400/90">
+                                    <ShieldCheck className="h-3.5 w-3.5" />
+                                    Sesión cifrada
+                                </span>
+                            </div>
+
+                            {/* Aceternity Shimmer CTA Button */}
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="group/btn relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border border-sky-400/35 bg-gradient-to-r from-[#113178] via-[#1750b5] to-[#0284c7] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_32px_-8px_rgba(14,165,233,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/45 hover:shadow-[0_16px_40px_-8px_rgba(14,165,233,0.6)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {/* Shimmer Light Sweep */}
+                                <span
+                                    aria-hidden="true"
+                                    className="animate-auth-shimmer pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-[-20deg]"
                                 />
-                                <span>Mantener sesión iniciada</span>
-                            </label>
+                                {/* Subtle top highlight */}
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/70 to-transparent"
+                                />
 
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                                <ShieldCheck className="h-3.5 w-3.5" />
-                                Acceso seguro
+                                <span className="relative z-10 inline-flex items-center gap-2">
+                                    {processing ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <span>Verificando credenciales...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>Ingresar al Sistema</span>
+                                            <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
+                                        </>
+                                    )}
+                                </span>
+                            </button>
+                        </form>
+
+                        {/* Institutional Security Footer inside Card */}
+                        <div className="mt-7 flex items-center justify-between border-t border-white/[0.08] pt-4 text-[11px] text-slate-400">
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                                Auditoría activa
+                            </span>
+                            <span className="font-mono text-[10px] tracking-wider text-slate-500">
+                                EPTAM · BOLIVIA
                             </span>
                         </div>
-
-                        {/* Primary CTA */}
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#0f2966] via-[#15459e] to-[#0284c7] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-sky-600/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65"
-                        >
-                            {processing ? (
-                                <>
-                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                    <span>Verificando acceso...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <span>Ingresar al Panel</span>
-                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                                </>
-                            )}
-                        </button>
-                    </form>
+                    </SpotlightCard>
                 </div>
+            </main>
 
-                {/* Clean Institutional Footer */}
-                <div className="border-t border-slate-100 pt-5 text-center text-[11px] text-slate-400 lg:text-left dark:border-slate-800/80 dark:text-slate-500">
-                    &copy; {new Date().getFullYear()} TAMep · Transporte Aéreo Militar · Empresa Pública
-                </div>
-            </div>
-
-            {/* Right Column: Framed Panoramic TAMep Aviation Showcase */}
-            <div className="hidden bg-slate-100 p-4 lg:flex dark:bg-[#050a14]">
-                <div className="relative flex h-full w-full overflow-hidden rounded-3xl shadow-2xl ring-1 ring-slate-900/10 dark:ring-white/10">
-                    <img
-                        src={loginBackground}
-                        alt="TAMep Transporte Aéreo Militar"
-                        className="h-full w-full object-cover object-center"
-                    />
-
-                    {/* Subtle top vignette only — keeps aircraft, logo and 5 institutional values 100% unobstructed */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-slate-950/65 via-slate-950/20 to-transparent" />
-
-                    {/* Compact glass pill in top-left corner */}
-                    <div className="absolute top-6 left-6 z-10">
-                        <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md">
-                            <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]" />
-                            <span>Sistema Comercial y de Operaciones</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* Minimal Bottom Institutional Copyright */}
+            <footer className="relative z-20 px-5 pb-5 text-center text-[11px] font-medium text-slate-500">
+                &copy; {new Date().getFullYear()} TAMep · Transporte Aéreo Militar · Empresa Pública
+            </footer>
         </div>
     );
 }
