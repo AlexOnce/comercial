@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Area,
     AreaChart,
@@ -842,12 +842,12 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                                         Mensual (Ene–Dic)
                                     </button>
                                 </div>
-                                <a
-                                    href="/admin/arrendamientos-naabol"
+                                <Link
+                                    href="/app/arrendamientos-naabol"
                                     className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
                                 >
                                     Abrir Módulo
-                                </a>
+                                </Link>
                             </div>
                         }
                     />
@@ -855,9 +855,9 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     {/* Tarjetas independientes por aeropuerto + Total */}
                     <div className="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
                         {kpis.arrendamientos.aeropuertos.map((a) => (
-                            <a
+                            <Link
                                 key={a.id}
-                                href={`/admin/arrendamientos-naabol?aeropuerto=${a.id}&anio=${kpis.arrendamientos.anio}`}
+                                href={`/app/arrendamientos-naabol?aeropuerto=${a.id}&anio=${kpis.arrendamientos.anio}`}
                                 className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 transition-all hover:border-sky-300 hover:bg-white dark:border-slate-800 dark:bg-slate-800/30 dark:hover:border-sky-800 dark:hover:bg-slate-800/60"
                             >
                                 <div className="flex items-center justify-between gap-2">
@@ -875,10 +875,10 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                                     <span className="text-emerald-600 dark:text-emerald-400">Pag: {formatBs(a.pagado, true)}</span>
                                     <span className="text-amber-600 dark:text-amber-400">Pend: {formatBs(a.pendiente, true)}</span>
                                 </div>
-                            </a>
+                            </Link>
                         ))}
-                        <a
-                            href={`/admin/arrendamientos-naabol?anio=${kpis.arrendamientos.anio}`}
+                        <Link
+                            href={`/app/arrendamientos-naabol?anio=${kpis.arrendamientos.anio}&tab=resumen`}
                             className="rounded-xl border-2 border-slate-300 bg-slate-100/80 p-3.5 transition-all hover:border-sky-400 dark:border-slate-700 dark:bg-slate-800/80"
                         >
                             <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
@@ -895,7 +895,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                                     Pend: {formatBs(kpis.arrendamientos.pendiente_bs, true)}
                                 </span>
                             </div>
-                        </a>
+                        </Link>
                     </div>
 
                     {/* Gráfico interactivo Arrendamientos */}

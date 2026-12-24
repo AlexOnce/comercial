@@ -136,7 +136,13 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             items: [
                 { label: 'Registro Diario', href: '/admin/registro-servicios', icon: <Wrench className="h-4 w-4" /> },
                 { label: 'Reporte Mensual', href: '/admin/reporte-servicios', icon: <FileSpreadsheet className="h-4 w-4" /> },
-                { label: 'Arrendamientos NAABOL', href: '/admin/arrendamientos-naabol', icon: <Building2 className="h-4 w-4" /> },
+                {
+                    label: 'Arrendamientos NAABOL',
+                    href: '/app/arrendamientos-naabol',
+                    icon: <Building2 className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
                 { label: 'Configuración SAT', href: '/admin/configuracion-sat', icon: <Settings className="h-4 w-4" /> },
             ],
         },
