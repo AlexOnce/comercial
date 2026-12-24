@@ -530,7 +530,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`Comercial: ${formatNumber(kpis.comercial.vuelos_comerciales)} · Esp.: ${formatNumber(kpis.comercial.vuelos_especiales)}`}
                     tone="sky"
                     icon={<Plane className="h-4 w-4" />}
-                    href="/admin/vuelos"
+                    href="/app/operativa/vuelos"
                 />
                 <KpiCard
                     label="Pasajeros (PAX)"

@@ -4,6 +4,7 @@ use App\Http\Controllers\App\ArrendamientosController;
 use App\Http\Controllers\App\CargaController;
 use App\Http\Controllers\App\CombustibleController;
 use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\OperativaController;
 use App\Http\Controllers\App\SatController;
 use App\Livewire\PublicFlights;
 use Illuminate\Support\Facades\Route;
@@ -67,5 +68,26 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
         Route::delete('/tarifas/{tarifa}', [CombustibleController::class, 'deleteTarifa'])->name('tarifas.destroy');
 
         Route::get('/reporte', [CombustibleController::class, 'reporte'])->name('reporte');
+    });
+
+    // Módulo 5: Gestión Operativa (Vuelos, Itinerarios y Contratos Chárter)
+    Route::prefix('operativa')->name('operativa.')->group(function () {
+        Route::get('/vuelos', [OperativaController::class, 'vuelos'])->name('vuelos');
+        Route::post('/vuelos', [OperativaController::class, 'storeVuelo'])->name('vuelos.store');
+        Route::put('/vuelos/{vuelo}', [OperativaController::class, 'updateVuelo'])->name('vuelos.update');
+        Route::delete('/vuelos/{vuelo}', [OperativaController::class, 'destroyVuelo'])->name('vuelos.destroy');
+
+        Route::get('/itinerarios', [OperativaController::class, 'itinerarios'])->name('itinerarios');
+        Route::post('/itinerarios/generar', [OperativaController::class, 'generateSchedule'])->name('itinerarios.generar');
+        Route::post('/itinerarios/tramo', [OperativaController::class, 'saveLeg'])->name('itinerarios.tramo.save');
+        Route::post('/itinerarios/tramo/{leg}/toggle', [OperativaController::class, 'toggleLeg'])->name('itinerarios.tramo.toggle');
+        Route::delete('/itinerarios/tramo/{leg}', [OperativaController::class, 'deleteLeg'])->name('itinerarios.tramo.delete');
+        Route::get('/itinerarios/clonar-fecha', [OperativaController::class, 'cloneDateJson'])->name('itinerarios.clonar-fecha');
+        Route::post('/itinerarios/lote-dia', [OperativaController::class, 'saveBatchDay'])->name('itinerarios.lote-dia');
+
+        Route::get('/contratos-charter', [OperativaController::class, 'contratosCharter'])->name('charter');
+        Route::post('/contratos-charter', [OperativaController::class, 'storeCharter'])->name('charter.store');
+        Route::put('/contratos-charter/{contrato}', [OperativaController::class, 'updateCharter'])->name('charter.update');
+        Route::delete('/contratos-charter/{contrato}', [OperativaController::class, 'destroyCharter'])->name('charter.destroy');
     });
 });

@@ -100,9 +100,27 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             title: 'Gestión Operativa',
             show: Boolean(perms?.operaciones),
             items: [
-                { label: 'Vuelos', href: '/admin/vuelos', icon: <Plane className="h-4 w-4" /> },
-                { label: 'Itinerarios y Programación', href: '/admin/programacion-itinerarios', icon: <CalendarClock className="h-4 w-4" /> },
-                { label: 'Contratos Chárter', href: '/admin/contratos-charter', icon: <ClipboardList className="h-4 w-4" /> },
+                {
+                    label: 'Vuelos',
+                    href: '/app/operativa/vuelos',
+                    icon: <Plane className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Itinerarios y Programación',
+                    href: '/app/operativa/itinerarios',
+                    icon: <CalendarClock className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Contratos Chárter',
+                    href: '/app/operativa/contratos-charter',
+                    icon: <ClipboardList className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
         {
