@@ -538,7 +538,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`Comercial: ${formatNumber(kpis.comercial.pax_comercial)}`}
                     tone="sky"
                     icon={<Users className="h-4 w-4" />}
-                    href="/admin/movimiento-pasajeros"
+                    href="/app/pasajeros/reporte"
                 />
                 <KpiCard
                     label="Combustible Com."

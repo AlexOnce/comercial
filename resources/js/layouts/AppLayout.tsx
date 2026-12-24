@@ -127,8 +127,20 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             title: 'Control de Pasajeros',
             show: Boolean(perms?.comercial),
             items: [
-                { label: 'Registro Pasajeros', href: '/admin/registro-pasajeros', icon: <Users className="h-4 w-4" /> },
-                { label: 'Reporte Pasajeros', href: '/admin/movimiento-pasajeros', icon: <BarChart3 className="h-4 w-4" /> },
+                {
+                    label: 'Registro Pasajeros',
+                    href: '/app/pasajeros/registro',
+                    icon: <Users className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Reporte Pasajeros',
+                    href: '/app/pasajeros/reporte',
+                    icon: <BarChart3 className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
         {

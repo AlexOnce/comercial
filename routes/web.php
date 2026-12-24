@@ -5,6 +5,7 @@ use App\Http\Controllers\App\CargaController;
 use App\Http\Controllers\App\CombustibleController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\OperativaController;
+use App\Http\Controllers\App\PasajerosController;
 use App\Http\Controllers\App\SatController;
 use App\Livewire\PublicFlights;
 use Illuminate\Support\Facades\Route;
@@ -89,5 +90,16 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
         Route::post('/contratos-charter', [OperativaController::class, 'storeCharter'])->name('charter.store');
         Route::put('/contratos-charter/{contrato}', [OperativaController::class, 'updateCharter'])->name('charter.update');
         Route::delete('/contratos-charter/{contrato}', [OperativaController::class, 'destroyCharter'])->name('charter.destroy');
+    });
+
+    // Módulo 6A: Control de Pasajeros
+    Route::prefix('pasajeros')->name('pasajeros.')->group(function () {
+        Route::get('/registro', [PasajerosController::class, 'registro'])->name('registro');
+        Route::get('/vuelo/{vuelo}', [PasajerosController::class, 'flightDetail'])->name('vuelo.detail');
+        Route::post('/vuelo/{vuelo}', [PasajerosController::class, 'saveFlight'])->name('vuelo.save');
+        Route::post('/pdf/preview', [PasajerosController::class, 'previewPdfs'])->name('pdf.preview');
+        Route::post('/pdf/confirm', [PasajerosController::class, 'confirmPdfs'])->name('pdf.confirm');
+
+        Route::get('/reporte', [PasajerosController::class, 'reporte'])->name('reporte');
     });
 });

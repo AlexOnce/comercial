@@ -539,13 +539,13 @@ export default function OperativaVuelos(props: VuelosProps) {
                                             <td className="whitespace-nowrap px-4 py-2.5 text-right">
                                                 <div className="inline-flex items-center gap-1">
                                                     {v.tipo_vuelo === 'comercial' && !v.es_conexion_virtual && (
-                                                        <a
-                                                            href="/admin/registro-pasajeros"
+                                                        <Link
+                                                            href={`/app/pasajeros/registro?fecha=${v.fecha_operacion}&vuelo=${v.id}`}
                                                             title="Cargar pasajeros"
                                                             className="rounded-lg border border-sky-200 bg-sky-50 px-2 py-1 text-[10px] font-bold text-sky-700 hover:bg-sky-100 dark:border-sky-900 dark:bg-sky-950/60 dark:text-sky-300"
                                                         >
                                                             PAX
-                                                        </a>
+                                                        </Link>
                                                     )}
                                                     {canEdit && (
                                                         <>
