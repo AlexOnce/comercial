@@ -522,12 +522,13 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                 </Card>
             </section>
 
-            {/* 3. RESUMEN OPERATIVO POR ÁREA (2 filas de 3 tarjetas amplias con cifras completas) */}
+            {/* 3. RESUMEN OPERATIVO Y FINANCIERO POR ÁREA (3 filas de 3 tarjetas amplias con cifras completas) */}
             <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {/* Fila 1: Operación y Balance Comercial */}
                 <KpiCard
                     label="Vuelos Operados"
                     value={formatNumber(kpis.comercial.vuelos_total)}
-                    subtext={`Comercial: ${formatNumber(kpis.comercial.vuelos_comerciales)} · Especiales: ${formatNumber(kpis.comercial.vuelos_especiales)}`}
+                    subtext={`Comercial: ${formatNumber(kpis.comercial.vuelos_comerciales)} · Especiales: ${formatNumber(kpis.comercial.vuelos_especiales)} · Chárter: ${formatNumber(kpis.charter.vuelos)}`}
                     tone="sky"
                     icon={<Plane className="h-4 w-4" />}
                     href="/app/operativa/vuelos"
@@ -535,18 +536,34 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                 <KpiCard
                     label="Pasajeros (PAX)"
                     value={formatNumber(kpis.comercial.pax_total)}
-                    subtext={`Comercial: ${formatNumber(kpis.comercial.pax_comercial)} pasajeros`}
+                    subtext={`Comercial: ${formatNumber(kpis.comercial.pax_comercial)} pasajeros · Ocupación: ${formatPct(kpis.comercial.factor_ocupacional)}`}
                     tone="sky"
                     icon={<Users className="h-4 w-4" />}
                     href="/app/pasajeros/reporte"
                 />
                 <KpiCard
-                    label="Combustible Comercial"
-                    value={formatBs(kpis.comercial.combustible_costo)}
-                    subtext={`${formatNumber(kpis.comercial.combustible_litros)} Lts cargados`}
-                    tone="amber"
-                    icon={<Flame className="h-4 w-4" />}
-                    href="/app/combustible/reporte"
+                    label="Rentabilidad Comercial"
+                    value={formatBs(kpis.comercial.rentabilidad)}
+                    subtext={`Pasajes − Combustible Comercial (${formatPct(kpis.comercial.margen)})`}
+                    tone={kpis.comercial.rentabilidad >= 0 ? 'emerald' : 'rose'}
+                    icon={
+                        kpis.comercial.rentabilidad >= 0 ? (
+                            <ArrowUpRight className="h-4 w-4" />
+                        ) : (
+                            <ArrowDownRight className="h-4 w-4" />
+                        )
+                    }
+                    href="/app/analisis/kpis"
+                />
+
+                {/* Fila 2: Ingresos por Unidad de Negocio */}
+                <KpiCard
+                    label="Ingresos Pasajes"
+                    value={formatBs(kpis.comercial.ingreso_pasajes)}
+                    subtext={`Vuelos comerciales y especiales (${formatNumber(kpis.comercial.vuelos_total)} operaciones)`}
+                    tone="emerald"
+                    icon={<Banknote className="h-4 w-4" />}
+                    href="/app/pasajeros/reporte"
                 />
                 <KpiCard
                     label="Ingresos Chárter"
@@ -564,19 +581,32 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     icon={<Package className="h-4 w-4" />}
                     href="/app/carga/reporte"
                 />
+
+                {/* Fila 3: Egresos (Combustible, Servicios SAT y Arrendamientos NAABOL) */}
                 <KpiCard
-                    label="Rentabilidad Comercial"
-                    value={formatBs(kpis.comercial.rentabilidad)}
-                    subtext={`Pasajes − Combustible (${formatPct(kpis.comercial.margen)})`}
-                    tone={kpis.comercial.rentabilidad >= 0 ? 'emerald' : 'rose'}
-                    icon={
-                        kpis.comercial.rentabilidad >= 0 ? (
-                            <ArrowUpRight className="h-4 w-4" />
-                        ) : (
-                            <ArrowDownRight className="h-4 w-4" />
-                        )
-                    }
-                    href="/app/analisis/kpis"
+                    label="Egreso Combustible"
+                    value={formatBs(kpis.global.combustible_general)}
+                    subtext={`Comercial: ${formatBs(kpis.comercial.combustible_costo)} · Chárter: ${formatBs(kpis.charter.combustible)}`}
+                    tone="amber"
+                    icon={<Flame className="h-4 w-4" />}
+                    href="/app/combustible/reporte"
+                />
+                <KpiCard
+                    label="Egreso Servicios SAT"
+                    value={formatBs(kpis.sat.total_bob)}
+                    subtext={`${formatNumber(kpis.sat.dias)} días registrados · ${kpis.sat.regionales.length} regionales NAABOL`}
+                    tone="rose"
+                    icon={<Wrench className="h-4 w-4" />}
+                    href="/app/sat/reporte-mensual"
+                />
+                <KpiCard
+                    label="Egreso Arrendamientos NAABOL"
+                    value={formatBs(kpis.arrendamientos.total_bs)}
+                    subtext={`Pagado: ${formatBs(kpis.arrendamientos.pagado_bs)} (${formatPct(arrPagadoPct)}) · Pend.: ${formatBs(kpis.arrendamientos.pendiente_bs)}`}
+                    badge="Independiente"
+                    tone="rose"
+                    icon={<Building2 className="h-4 w-4" />}
+                    href="/app/arrendamientos-naabol"
                 />
             </section>
 
