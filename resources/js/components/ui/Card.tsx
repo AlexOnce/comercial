@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/format';
 
 interface CardProps {
@@ -134,6 +135,13 @@ export function KpiCard({ label, value, subtext, icon, tone = 'sky', href, badge
     );
 
     if (href) {
+        if (href.startsWith('/app')) {
+            return (
+                <Link href={href} className="block h-full">
+                    {content}
+                </Link>
+            );
+        }
         return (
             <a href={href} className="block h-full">
                 {content}

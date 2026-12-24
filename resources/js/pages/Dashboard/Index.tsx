@@ -562,7 +562,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`${formatNumber(kpis.carga.peso_kg, 2)} kg`}
                     tone="emerald"
                     icon={<Package className="h-4 w-4" />}
-                    href="/admin/reporte-carga"
+                    href="/app/carga/reporte"
                 />
                 <KpiCard
                     label="Rent. Comercial"

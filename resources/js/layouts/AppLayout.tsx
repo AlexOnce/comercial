@@ -126,8 +126,20 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             title: 'Control de Carga',
             show: Boolean(perms?.carga),
             items: [
-                { label: 'Registro de Carga', href: '/admin/cargas', icon: <Package className="h-4 w-4" /> },
-                { label: 'Reporte Carga', href: '/admin/reporte-carga', icon: <BarChart3 className="h-4 w-4" /> },
+                {
+                    label: 'Registro de Carga',
+                    href: '/app/carga/registro',
+                    icon: <Package className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Reporte Carga',
+                    href: '/app/carga/reporte',
+                    icon: <BarChart3 className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
         {

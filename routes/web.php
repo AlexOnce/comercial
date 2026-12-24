@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\App\ArrendamientosController;
+use App\Http\Controllers\App\CargaController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\SatController;
 use App\Livewire\PublicFlights;
@@ -39,5 +40,13 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
         Route::post('/configuracion/regional', [SatController::class, 'saveRegional'])->name('configuracion.regional');
         Route::post('/configuracion/categoria', [SatController::class, 'saveCategory'])->name('configuracion.categoria');
         Route::post('/configuracion/servicio', [SatController::class, 'saveService'])->name('configuracion.servicio');
+    });
+
+    // Módulo 3: Control de Carga
+    Route::prefix('carga')->name('carga.')->group(function () {
+        Route::get('/registro', [CargaController::class, 'registro'])->name('registro');
+        Route::get('/mes-data', [CargaController::class, 'monthData'])->name('mes-data');
+        Route::post('/mes', [CargaController::class, 'saveMonth'])->name('save-month');
+        Route::get('/reporte', [CargaController::class, 'reporte'])->name('reporte');
     });
 });
