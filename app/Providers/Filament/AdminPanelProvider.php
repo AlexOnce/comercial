@@ -136,6 +136,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 'panels::user-menu.before',
                 fn() => new \Illuminate\Support\HtmlString('
+                    <a href="' . url('/app') . '"
+                       class="hidden md:inline-flex items-center gap-1.5 mr-3 px-3 py-1.5 rounded-lg text-xs font-semibold border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60 transition-colors">
+                        <span>Vista Ejecutiva React</span>
+                    </a>
                     <div class="text-right mr-3 hidden sm:block">
                         <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">' . (auth()->user()?->name ?? 'Usuario') . '</span>
                     </div>
