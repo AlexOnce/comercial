@@ -522,12 +522,12 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                 </Card>
             </section>
 
-            {/* 3. RESUMEN OPERATIVO POR ÁREA (COMERCIAL, COMBUSTIBLE, CHÁRTER, CARGA) */}
-            <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {/* 3. RESUMEN OPERATIVO POR ÁREA (2 filas de 3 tarjetas amplias con cifras completas) */}
+            <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <KpiCard
                     label="Vuelos Operados"
                     value={formatNumber(kpis.comercial.vuelos_total)}
-                    subtext={`Comercial: ${formatNumber(kpis.comercial.vuelos_comerciales)} · Esp.: ${formatNumber(kpis.comercial.vuelos_especiales)}`}
+                    subtext={`Comercial: ${formatNumber(kpis.comercial.vuelos_comerciales)} · Especiales: ${formatNumber(kpis.comercial.vuelos_especiales)}`}
                     tone="sky"
                     icon={<Plane className="h-4 w-4" />}
                     href="/app/operativa/vuelos"
@@ -535,22 +535,22 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                 <KpiCard
                     label="Pasajeros (PAX)"
                     value={formatNumber(kpis.comercial.pax_total)}
-                    subtext={`Comercial: ${formatNumber(kpis.comercial.pax_comercial)}`}
+                    subtext={`Comercial: ${formatNumber(kpis.comercial.pax_comercial)} pasajeros`}
                     tone="sky"
                     icon={<Users className="h-4 w-4" />}
                     href="/app/pasajeros/reporte"
                 />
                 <KpiCard
-                    label="Combustible Com."
-                    value={formatBs(kpis.comercial.combustible_costo, true)}
-                    subtext={`${formatNumber(kpis.comercial.combustible_litros)} Lts`}
+                    label="Combustible Comercial"
+                    value={formatBs(kpis.comercial.combustible_costo)}
+                    subtext={`${formatNumber(kpis.comercial.combustible_litros)} Lts cargados`}
                     tone="amber"
                     icon={<Flame className="h-4 w-4" />}
                     href="/app/combustible/reporte"
                 />
                 <KpiCard
                     label="Ingresos Chárter"
-                    value={formatBs(kpis.charter.ingreso, true)}
+                    value={formatBs(kpis.charter.ingreso)}
                     subtext={`${kpis.charter.contratos} contratos · Margen ${formatPct(kpis.charter.margen)}`}
                     tone="indigo"
                     icon={<Plane className="h-4 w-4" />}
@@ -558,16 +558,16 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                 />
                 <KpiCard
                     label="Carga Transportada"
-                    value={formatBs(kpis.carga.ingresos_bs, true)}
-                    subtext={`${formatNumber(kpis.carga.peso_kg, 2)} kg`}
+                    value={formatBs(kpis.carga.ingresos_bs)}
+                    subtext={`${formatNumber(kpis.carga.peso_kg, 2)} kg transportados`}
                     tone="emerald"
                     icon={<Package className="h-4 w-4" />}
                     href="/app/carga/reporte"
                 />
                 <KpiCard
-                    label="Rent. Comercial"
-                    value={formatBs(kpis.comercial.rentabilidad, true)}
-                    subtext={`Pasajes − Comb. (${formatPct(kpis.comercial.margen)})`}
+                    label="Rentabilidad Comercial"
+                    value={formatBs(kpis.comercial.rentabilidad)}
+                    subtext={`Pasajes − Combustible (${formatPct(kpis.comercial.margen)})`}
                     tone={kpis.comercial.rentabilidad >= 0 ? 'emerald' : 'rose'}
                     icon={
                         kpis.comercial.rentabilidad >= 0 ? (

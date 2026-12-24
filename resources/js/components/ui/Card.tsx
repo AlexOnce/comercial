@@ -113,7 +113,7 @@ export function KpiCard({ label, value, subtext, icon, tone = 'sky', href, badge
             )}
         >
             <div>
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                             <p className="text-[11px] leading-snug font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
