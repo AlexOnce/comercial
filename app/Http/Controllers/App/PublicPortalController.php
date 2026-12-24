@@ -457,31 +457,6 @@ class PublicPortalController extends Controller
             ];
         })->values()->all();
 
-        // Paginación de tabla (15 por página, igual que PublicFlights)
-        $paginated = (clone $query)
-            ->with(['ruta', 'services'])
-            ->paginate(15)
-            ->withQueryString();
-
-        $vuelosRows = $paginated->getCollection()->map(function (Vuelo $v) {
-            $ingreso = round((float) ($v->ingreso_total ?? 0), 2);
-            $combustible = round((float) ($v->costo_combustible ?? 0), 2);
-            $servicesAmt = round((float) $v->services->sum('pivot.total_amount'), 2);
-            $rentabilidad = round($ingreso - $combustible - $servicesAmt, 2);
-
-            return [
-                'id' => (int) $v->id,
-                'fecha_fmt' => Carbon::parse($v->fecha_operacion)->format('d/m/Y'),
-                'numero_vuelo' => (string) $v->numero_vuelo,
-                'tipo_vuelo' => (string) $v->tipo_vuelo,
-                'ruta_label' => $v->ruta ? $v->ruta->ruta_completa : 'N/A',
-                'total_pax' => $v->tipo_vuelo === 'charter' ? null : (int) $v->total_pax,
-                'ingreso_total' => $ingreso,
-                'costo_combustible' => $combustible,
-                'rentabilidad' => $rentabilidad,
-            ];
-        })->values();
-
         // Fechas de corte ("Datos hasta")
         $maxVueloFecha = Vuelo::whereIn('tipo_vuelo', ['comercial', 'especial'])->max('fecha_operacion');
         $lastUpdateVuelo = $maxVueloFecha ? Carbon::parse($maxVueloFecha)->format('d/m/Y') : 'Sin datos';
@@ -602,15 +577,6 @@ class PublicPortalController extends Controller
                     $arrMonthly,
                     fn ($m) => $m['total'] > 0
                 )),
-            ],
-            'vuelos' => [
-                'data' => $vuelosRows,
-                'current_page' => $paginated->currentPage(),
-                'last_page' => $paginated->lastPage(),
-                'per_page' => $paginated->perPage(),
-                'total' => $paginated->total(),
-                'from' => $paginated->firstItem() ?? 0,
-                'to' => $paginated->lastItem() ?? 0,
             ],
         ]);
     }
