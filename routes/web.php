@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\App\ArrendamientosController;
 use App\Http\Controllers\App\CargaController;
+use App\Http\Controllers\App\CombustibleController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\SatController;
 use App\Livewire\PublicFlights;
@@ -48,5 +49,23 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
         Route::get('/mes-data', [CargaController::class, 'monthData'])->name('mes-data');
         Route::post('/mes', [CargaController::class, 'saveMonth'])->name('save-month');
         Route::get('/reporte', [CargaController::class, 'reporte'])->name('reporte');
+    });
+
+    // Módulo 4: Control de Combustible
+    Route::prefix('combustible')->name('combustible.')->group(function () {
+        Route::get('/registro', [CombustibleController::class, 'registro'])->name('registro');
+        Route::get('/vuelos-fecha', [CombustibleController::class, 'flightsForDate'])->name('vuelos-fecha');
+        Route::post('/carga-rapida', [CombustibleController::class, 'saveBatch'])->name('carga-rapida');
+        Route::post('/registro', [CombustibleController::class, 'store'])->name('registro.store');
+        Route::put('/registro/{registro}', [CombustibleController::class, 'update'])->name('registro.update');
+        Route::delete('/registro/{registro}', [CombustibleController::class, 'destroy'])->name('registro.destroy');
+
+        Route::get('/tarifas', [CombustibleController::class, 'tarifas'])->name('tarifas');
+        Route::post('/tarifas', [CombustibleController::class, 'storeTarifa'])->name('tarifas.store');
+        Route::put('/tarifas/{tarifa}', [CombustibleController::class, 'updateTarifa'])->name('tarifas.update');
+        Route::post('/tarifas/{tarifa}/igualar', [CombustibleController::class, 'equalizeTarifa'])->name('tarifas.igualar');
+        Route::delete('/tarifas/{tarifa}', [CombustibleController::class, 'deleteTarifa'])->name('tarifas.destroy');
+
+        Route::get('/reporte', [CombustibleController::class, 'reporte'])->name('reporte');
     });
 });

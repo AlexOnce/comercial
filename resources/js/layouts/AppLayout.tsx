@@ -117,9 +117,27 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             title: 'Control de Combustible',
             show: Boolean(perms?.combustible),
             items: [
-                { label: 'Registro Combustible', href: '/admin/registro-combustibles', icon: <Flame className="h-4 w-4" /> },
-                { label: 'Tarifas Combustible', href: '/admin/tarifas-combustibles', icon: <Settings className="h-4 w-4" /> },
-                { label: 'Reporte Combustible', href: '/admin/reporte-combustible', icon: <BarChart3 className="h-4 w-4" /> },
+                {
+                    label: 'Registro Combustible',
+                    href: '/app/combustible/registro',
+                    icon: <Flame className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Tarifas Combustible',
+                    href: '/app/combustible/tarifas',
+                    icon: <Settings className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Reporte Combustible',
+                    href: '/app/combustible/reporte',
+                    icon: <BarChart3 className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
         {

@@ -317,7 +317,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`Combustible ${formatBs(kpis.global.combustible_general, true)} · SAT ${formatBs(kpis.global.sat_total, true)}`}
                     tone="rose"
                     icon={<TrendingDown className="h-5 w-5" />}
-                    href="/admin/reporte-combustible"
+                    href="/app/combustible/reporte"
                 />
                 <KpiCard
                     label="Utilidad Parcial"
@@ -546,7 +546,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                     subtext={`${formatNumber(kpis.comercial.combustible_litros)} Lts`}
                     tone="amber"
                     icon={<Flame className="h-4 w-4" />}
-                    href="/admin/reporte-combustible"
+                    href="/app/combustible/reporte"
                 />
                 <KpiCard
                     label="Ingresos Chárter"
