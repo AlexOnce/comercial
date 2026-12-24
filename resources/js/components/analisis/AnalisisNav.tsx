@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { BarChart3, Calendar, FileSpreadsheet, Gauge, Plane, RotateCcw, Sparkles } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { MonthPicker } from '@/components/ui/MonthPicker';
 import { cn } from '@/lib/format';
 
 export type PeriodMode = 'day' | 'week' | 'month' | 'year' | 'range';
@@ -116,20 +117,19 @@ export function PeriodFilterBar({
             </div>
 
             <div className="mt-3 flex flex-wrap items-end gap-3">
-                <div className="min-w-[170px]">
+                <div className={filters.modo === 'month' ? 'min-w-[235px]' : 'min-w-[170px]'}>
                     <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                        {filters.modo === 'month' && 'Mes'}
+                        {filters.modo === 'month' && 'Mes y Gestión'}
                         {filters.modo === 'year' && 'Gestión / Año'}
                         {filters.modo === 'day' && 'Día'}
                         {filters.modo === 'week' && 'Semana (inicio)'}
                         {filters.modo === 'range' && 'Desde'}
                     </label>
                     {filters.modo === 'month' && (
-                        <input
-                            type="month"
+                        <MonthPicker
                             value={filters.mes}
-                            onChange={(e) => onChange({ mes: e.target.value })}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                            years={filters.years}
+                            onChange={(mes) => onChange({ mes })}
                         />
                     )}
                     {filters.modo === 'year' && (

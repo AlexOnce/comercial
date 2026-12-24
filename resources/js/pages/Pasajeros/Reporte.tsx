@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { AppLayout } from '@/layouts/AppLayout';
 import { Card, CardHeader, KpiCard } from '@/components/ui/Card';
+import { MonthPicker } from '@/components/ui/MonthPicker';
 import { useTheme } from '@/hooks/useTheme';
 import { cn, formatBs, formatNumber } from '@/lib/format';
 
@@ -245,20 +246,19 @@ export default function PasajerosReporte(props: ReportePasajerosProps) {
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
+                    <div className={filters.modo === 'month' ? 'lg:col-span-2' : undefined}>
                         <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                            {filters.modo === 'month' && 'Mes'}
+                            {filters.modo === 'month' && 'Mes y Gestión'}
                             {filters.modo === 'year' && 'Gestión / Año'}
                             {filters.modo === 'day' && 'Día'}
                             {filters.modo === 'week' && 'Semana (inicio)'}
                             {filters.modo === 'range' && 'Desde'}
                         </label>
                         {filters.modo === 'month' && (
-                            <input
-                                type="month"
+                            <MonthPicker
                                 value={filters.mes}
-                                onChange={(e) => applyFilter({ mes: e.target.value })}
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                years={filters.years}
+                                onChange={(mes) => applyFilter({ mes })}
                             />
                         )}
                         {filters.modo === 'year' && (

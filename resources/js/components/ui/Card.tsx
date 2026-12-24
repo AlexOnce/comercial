@@ -97,6 +97,14 @@ const TONE_MAP: Record<NonNullable<KpiCardProps['tone']>, { iconBg: string; val:
 
 export function KpiCard({ label, value, subtext, icon, tone = 'sky', href, badge }: KpiCardProps) {
     const t = TONE_MAP[tone];
+    const valueLength = value.length;
+    const valueSizeClass =
+        valueLength >= 17
+            ? 'text-[17px] leading-snug'
+            : valueLength >= 13
+              ? 'text-[19px] leading-tight'
+              : 'text-2xl leading-tight';
+
     const content = (
         <div
             className={cn(
@@ -104,30 +112,39 @@ export function KpiCard({ label, value, subtext, icon, tone = 'sky', href, badge
                 href && `${t.ring} hover:-translate-y-0.5 hover:shadow-md`,
             )}
         >
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                        <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            {label}
-                        </p>
-                        {badge && (
-                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                {badge}
-                            </span>
-                        )}
+            <div>
+                <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="text-[11px] leading-snug font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                {label}
+                            </p>
+                            {badge && (
+                                <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                    {badge}
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    <p className={cn('mt-2 truncate text-2xl font-extrabold tracking-tight tabular-nums', t.val)}>
-                        {value}
-                    </p>
+                    {icon && (
+                        <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-xl', t.iconBg)}>
+                            {icon}
+                        </div>
+                    )}
                 </div>
-                {icon && (
-                    <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', t.iconBg)}>
-                        {icon}
-                    </div>
-                )}
+                <p
+                    title={value}
+                    className={cn(
+                        'mt-2.5 break-words font-extrabold tracking-tight tabular-nums',
+                        valueSizeClass,
+                        t.val,
+                    )}
+                >
+                    {value}
+                </p>
             </div>
             {subtext && (
-                <p className="mt-2.5 truncate border-t border-slate-100 pt-2 text-xs text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+                <p className="mt-3 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
                     {subtext}
                 </p>
             )}
