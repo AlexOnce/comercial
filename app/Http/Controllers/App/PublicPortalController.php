@@ -20,15 +20,33 @@ use Inertia\Response;
 class PublicPortalController extends Controller
 {
     private const MESES_ES = [
-        1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
-        5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
-        9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
+        1 => 'Enero',
+        2 => 'Febrero',
+        3 => 'Marzo',
+        4 => 'Abril',
+        5 => 'Mayo',
+        6 => 'Junio',
+        7 => 'Julio',
+        8 => 'Agosto',
+        9 => 'Septiembre',
+        10 => 'Octubre',
+        11 => 'Noviembre',
+        12 => 'Diciembre',
     ];
 
     private const MESES_CORTO = [
-        1 => 'Ene', 2 => 'Feb', 3 => 'Mar', 4 => 'Abr',
-        5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Ago',
-        9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dic',
+        1 => 'Ene',
+        2 => 'Feb',
+        3 => 'Mar',
+        4 => 'Abr',
+        5 => 'May',
+        6 => 'Jun',
+        7 => 'Jul',
+        8 => 'Ago',
+        9 => 'Sep',
+        10 => 'Oct',
+        11 => 'Nov',
+        12 => 'Dic',
     ];
 
     private const REGIONAL_CODES = [
@@ -48,7 +66,7 @@ class PublicPortalController extends Controller
             ...DB::table('arrendamiento_registros')->selectRaw('DISTINCT anio as yr')->pluck('yr')->all(),
         ])
             ->filter()
-            ->map(fn ($y) => (int) $y)
+            ->map(fn($y) => (int) $y)
             ->unique()
             ->sortDesc()
             ->values()
@@ -132,9 +150,9 @@ class PublicPortalController extends Controller
         $excludedRouteIds = Ruta::getExcludedOccupancyRouteIds();
         $comercialFlights = $comercialAndEspecial
             ->where('tipo_vuelo', 'comercial')
-            ->reject(fn (Vuelo $v) => $v->es_conexion_virtual || in_array((int) $v->ruta_id, $excludedRouteIds, true));
+            ->reject(fn(Vuelo $v) => $v->es_conexion_virtual || in_array((int) $v->ruta_id, $excludedRouteIds, true));
         $countComercial = $comercialFlights->count();
-        $paxComercialSum = $comercialFlights->sum(fn (Vuelo $v) => $v->asientos_ocupados);
+        $paxComercialSum = $comercialFlights->sum(fn(Vuelo $v) => $v->asientos_ocupados);
         $avgOccupancy = $countComercial > 0 ? round(($paxComercialSum / ($countComercial * 70)) * 100, 1) : 0.0;
 
         // 4. Carga Transportada (prorrateada por rango si hay fechas o gestión)
@@ -166,8 +184,8 @@ class PublicPortalController extends Controller
         // 7. Servicios SAT (global + por regional + bloques NAABOL)
         $satTotalsByRegional = DB::table('registro_servicios_sat_detalles as d')
             ->join('registro_servicios_sat as r', 'd.registro_servicios_sat_id', '=', 'r.id')
-            ->when($effectiveFrom !== '', fn ($q) => $q->whereDate('r.fecha', '>=', $effectiveFrom))
-            ->when($effectiveTo !== '', fn ($q) => $q->whereDate('r.fecha', '<=', $effectiveTo))
+            ->when($effectiveFrom !== '', fn($q) => $q->whereDate('r.fecha', '>=', $effectiveFrom))
+            ->when($effectiveTo !== '', fn($q) => $q->whereDate('r.fecha', '<=', $effectiveTo))
             ->selectRaw('r.regional_id, SUM(d.amount_bob) as total_bob, SUM(d.amount_usd) as total_usd')
             ->groupBy('r.regional_id')
             ->get()
@@ -201,8 +219,8 @@ class PublicPortalController extends Controller
 
         $totalServices = round((float) DB::table('registro_servicios_sat_detalles as d')
             ->join('registro_servicios_sat as r', 'd.registro_servicios_sat_id', '=', 'r.id')
-            ->when($effectiveFrom !== '', fn ($q) => $q->whereDate('r.fecha', '>=', $effectiveFrom))
-            ->when($effectiveTo !== '', fn ($q) => $q->whereDate('r.fecha', '<=', $effectiveTo))
+            ->when($effectiveFrom !== '', fn($q) => $q->whereDate('r.fecha', '>=', $effectiveFrom))
+            ->when($effectiveTo !== '', fn($q) => $q->whereDate('r.fecha', '<=', $effectiveTo))
             ->sum('d.amount_bob'), 2);
 
         // 8. Rentabilidad Comercial (Ingresos - Combustible - SAT)
@@ -216,8 +234,8 @@ class PublicPortalController extends Controller
         $totalCharterFuel = round((float) $charterFlights->sum('costo_combustible'), 2);
 
         $charterContractsQ = ContratoCharter::query()
-            ->when($effectiveFrom !== '', fn ($q) => $q->whereDate('fecha_contrato', '>=', $effectiveFrom))
-            ->when($effectiveTo !== '', fn ($q) => $q->whereDate('fecha_contrato', '<=', $effectiveTo));
+            ->when($effectiveFrom !== '', fn($q) => $q->whereDate('fecha_contrato', '>=', $effectiveFrom))
+            ->when($effectiveTo !== '', fn($q) => $q->whereDate('fecha_contrato', '<=', $effectiveTo));
         $totalCharterContracts = (int) (clone $charterContractsQ)->count();
         $totalCharterIncome = round((float) $charterContractsQ->sum('monto_total'), 2);
 
@@ -309,7 +327,7 @@ class PublicPortalController extends Controller
             }
         }
 
-        $arrAeropuertosVisibles = array_values(array_filter($arrByAero, fn ($a) => $a['total'] > 0));
+        $arrAeropuertosVisibles = array_values(array_filter($arrByAero, fn($a) => $a['total'] > 0));
 
         // ============================================================
         // 11. SERIES MENSUALES RECHARTS (GESTIÓN ACTIVA = $chartYear)
@@ -345,8 +363,8 @@ class PublicPortalController extends Controller
             ->join('services as s', 's.id', '=', 'd.service_id')
             ->join('service_categories as c', 'c.id', '=', 's.service_category_id')
             ->whereYear('r.fecha', $chartYear)
-            ->when($dateFrom !== '', fn ($q) => $q->whereDate('r.fecha', '>=', $dateFrom))
-            ->when($dateTo !== '', fn ($q) => $q->whereDate('r.fecha', '<=', $dateTo))
+            ->when($dateFrom !== '', fn($q) => $q->whereDate('r.fecha', '>=', $dateFrom))
+            ->when($dateTo !== '', fn($q) => $q->whereDate('r.fecha', '<=', $dateTo))
             ->selectRaw('MONTH(r.fecha) as mes, UPPER(c.name) as cat_name, SUM(d.amount_bob) as total_bob')
             ->groupBy(DB::raw('MONTH(r.fecha)'), DB::raw('UPPER(c.name)'))
             ->get();
@@ -369,9 +387,9 @@ class PublicPortalController extends Controller
         // Vuelos mensuales (Pasajes + Combustible)
         $vuelosMensuales = Vuelo::query()
             ->whereYear('fecha_operacion', $chartYear)
-            ->when($routeFilter !== '', fn ($q) => $q->where('ruta_id', (int) $routeFilter))
-            ->when($dateFrom !== '', fn ($q) => $q->whereDate('fecha_operacion', '>=', $dateFrom))
-            ->when($dateTo !== '', fn ($q) => $q->whereDate('fecha_operacion', '<=', $dateTo))
+            ->when($routeFilter !== '', fn($q) => $q->where('ruta_id', (int) $routeFilter))
+            ->when($dateFrom !== '', fn($q) => $q->whereDate('fecha_operacion', '>=', $dateFrom))
+            ->when($dateTo !== '', fn($q) => $q->whereDate('fecha_operacion', '<=', $dateTo))
             ->selectRaw("
                 MONTH(fecha_operacion) as mes,
                 COALESCE(SUM(CASE WHEN tipo_vuelo IN ('comercial','especial') THEN ingreso_total ELSE 0 END), 0) as ing_pax,
@@ -391,7 +409,7 @@ class PublicPortalController extends Controller
         // Carga mensual
         $cargaMensual = Carga::query()
             ->where('anio', $chartYear)
-            ->when($routeFilter !== '', fn ($q) => $q->where('ruta_id', (int) $routeFilter))
+            ->when($routeFilter !== '', fn($q) => $q->where('ruta_id', (int) $routeFilter))
             ->selectRaw('mes, COALESCE(SUM(ingresos_bs), 0) as ing_carga')
             ->groupBy('mes')
             ->get();
@@ -405,8 +423,8 @@ class PublicPortalController extends Controller
         // Chárter mensual
         $charterMensual = ContratoCharter::query()
             ->whereYear('fecha_contrato', $chartYear)
-            ->when($dateFrom !== '', fn ($q) => $q->whereDate('fecha_contrato', '>=', $dateFrom))
-            ->when($dateTo !== '', fn ($q) => $q->whereDate('fecha_contrato', '<=', $dateTo))
+            ->when($dateFrom !== '', fn($q) => $q->whereDate('fecha_contrato', '>=', $dateFrom))
+            ->when($dateTo !== '', fn($q) => $q->whereDate('fecha_contrato', '<=', $dateTo))
             ->selectRaw('MONTH(fecha_contrato) as mes, COALESCE(SUM(monto_total), 0) as ing_charter')
             ->groupBy(DB::raw('MONTH(fecha_contrato)'))
             ->get();
@@ -430,9 +448,9 @@ class PublicPortalController extends Controller
             ->where('tipo_vuelo', 'comercial')
             ->whereNotIn('ruta_id', $excludedRouteIds)
             ->whereYear('fecha_operacion', $chartYear)
-            ->when($routeFilter !== '', fn ($q) => $q->where('ruta_id', (int) $routeFilter))
-            ->when($dateFrom !== '', fn ($q) => $q->whereDate('fecha_operacion', '>=', $dateFrom))
-            ->when($dateTo !== '', fn ($q) => $q->whereDate('fecha_operacion', '<=', $dateTo))
+            ->when($routeFilter !== '', fn($q) => $q->where('ruta_id', (int) $routeFilter))
+            ->when($dateFrom !== '', fn($q) => $q->whereDate('fecha_operacion', '>=', $dateFrom))
+            ->when($dateTo !== '', fn($q) => $q->whereDate('fecha_operacion', '<=', $dateTo))
             ->toBase()
             ->selectRaw('
                 MONTH(fecha_operacion) as mes,
@@ -457,6 +475,31 @@ class PublicPortalController extends Controller
             ];
         })->values()->all();
 
+        // Paginación de tabla (15 por página, igual que PublicFlights)
+        $paginated = (clone $query)
+            ->with(['ruta', 'services'])
+            ->paginate(15)
+            ->withQueryString();
+
+        $vuelosRows = $paginated->getCollection()->map(function (Vuelo $v) {
+            $ingreso = round((float) ($v->ingreso_total ?? 0), 2);
+            $combustible = round((float) ($v->costo_combustible ?? 0), 2);
+            $servicesAmt = round((float) $v->services->sum('pivot.total_amount'), 2);
+            $rentabilidad = round($ingreso - $combustible - $servicesAmt, 2);
+
+            return [
+                'id' => (int) $v->id,
+                'fecha_fmt' => Carbon::parse($v->fecha_operacion)->format('d/m/Y'),
+                'numero_vuelo' => (string) $v->numero_vuelo,
+                'tipo_vuelo' => (string) $v->tipo_vuelo,
+                'ruta_label' => $v->ruta ? $v->ruta->ruta_completa : 'N/A',
+                'total_pax' => $v->tipo_vuelo === 'charter' ? null : (int) $v->total_pax,
+                'ingreso_total' => $ingreso,
+                'costo_combustible' => $combustible,
+                'rentabilidad' => $rentabilidad,
+            ];
+        })->values();
+
         // Fechas de corte ("Datos hasta")
         $maxVueloFecha = Vuelo::whereIn('tipo_vuelo', ['comercial', 'especial'])->max('fecha_operacion');
         $lastUpdateVuelo = $maxVueloFecha ? Carbon::parse($maxVueloFecha)->format('d/m/Y') : 'Sin datos';
@@ -474,7 +517,7 @@ class PublicPortalController extends Controller
         $maxCharterFecha = Vuelo::where('tipo_vuelo', 'charter')->max('fecha_operacion');
         $lastUpdateCharter = $maxCharterFecha ? Carbon::parse($maxCharterFecha)->format('d/m/Y') : 'Sin datos';
 
-        $newestSat = RegistroServicioSat::whereHas('detalles', fn ($q) => $q->where('amount_bob', '>', 0))
+        $newestSat = RegistroServicioSat::whereHas('detalles', fn($q) => $q->where('amount_bob', '>', 0))
             ->orderBy('fecha', 'desc')
             ->first();
         if ($newestSat) {
@@ -497,7 +540,7 @@ class PublicPortalController extends Controller
 
         $availableRoutes = Ruta::orderBy('origen')->orderBy('destino')
             ->get(['id', 'origen', 'destino', 'via'])
-            ->map(fn (Ruta $r) => [
+            ->map(fn(Ruta $r) => [
                 'id' => (int) $r->id,
                 'label' => $r->ruta_completa,
             ])
@@ -566,17 +609,26 @@ class PublicPortalController extends Controller
             'charts' => [
                 'monthlyFinance' => array_values(array_filter(
                     $monthlyFinance,
-                    fn ($m) => $m['ingresos_total'] > 0 || $m['egresos_total'] > 0
+                    fn($m) => $m['ingresos_total'] > 0 || $m['egresos_total'] > 0
                 )),
                 'monthlyOccupancy' => $monthlyOccupancy,
                 'satMonthlyBlocks' => array_values(array_filter(
                     $satMonthlyBlocks,
-                    fn ($m) => $m['total'] > 0
+                    fn($m) => $m['total'] > 0
                 )),
                 'arrendamientosMonthly' => array_values(array_filter(
                     $arrMonthly,
-                    fn ($m) => $m['total'] > 0
+                    fn($m) => $m['total'] > 0
                 )),
+            ],
+            'vuelos' => [
+                'data' => $vuelosRows,
+                'current_page' => $paginated->currentPage(),
+                'last_page' => $paginated->lastPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'from' => $paginated->firstItem() ?? 0,
+                'to' => $paginated->lastItem() ?? 0,
             ],
         ]);
     }

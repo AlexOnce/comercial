@@ -19,9 +19,6 @@ import {
     Banknote,
     Briefcase,
     Building2,
-    Calendar,
-    ChevronLeft,
-    ChevronRight,
     Clock,
     FileSpreadsheet,
     Flame,
@@ -102,18 +99,6 @@ interface ArrMonthlyPoint {
     total: number;
 }
 
-interface VueloPublicRow {
-    id: number;
-    fecha_fmt: string;
-    numero_vuelo: string;
-    tipo_vuelo: string;
-    ruta_label: string;
-    total_pax: number | null;
-    ingreso_total: number;
-    costo_combustible: number;
-    rentabilidad: number;
-}
-
 interface PortalProps {
     filters: {
         anio: string;
@@ -179,15 +164,6 @@ interface PortalProps {
         satMonthlyBlocks: SatBlockPoint[];
         arrendamientosMonthly: ArrMonthlyPoint[];
     };
-    vuelos: {
-        data: VueloPublicRow[];
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-        from: number;
-        to: number;
-    };
 }
 
 function SectionHeading({
@@ -232,7 +208,6 @@ export default function PublicPortal({
     regionalsStats,
     arrendamientos,
     charts,
-    vuelos,
 }: PortalProps) {
     const { props } = usePage<SharedPageProps>();
     const { auth, assets } = props;
@@ -1171,120 +1146,6 @@ export default function PublicPortal({
                         </Card>
                     </section>
                 </div>
-
-                {/* 4. REGISTRO DETALLADO DE VUELOS (TABLA PAGINADA) */}
-                <Card className="overflow-hidden">
-                    <CardHeader
-                        title="Registro Detallado de Vuelos"
-                        subtitle={`Mostrando ${vuelos.from}–${vuelos.to} de ${formatNumber(vuelos.total)} operaciones registradas`}
-                        icon={<Calendar className="h-4 w-4" />}
-                    />
-                    <div className="overflow-x-auto">
-                        <table className="w-max min-w-full border-collapse text-left text-xs">
-                            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-400">
-                                <tr>
-                                    <th className="whitespace-nowrap px-5 py-3.5">Fecha</th>
-                                    <th className="whitespace-nowrap px-4 py-3.5">Nro Vuelo</th>
-                                    <th className="whitespace-nowrap px-4 py-3.5">Ruta</th>
-                                    <th className="whitespace-nowrap px-4 py-3.5 text-center">PAX</th>
-                                    <th className="whitespace-nowrap px-4 py-3.5 text-right">Ingresos PAX (Bs)</th>
-                                    <th className="whitespace-nowrap px-4 py-3.5 text-right">Combustible (Bs)</th>
-                                    <th className="whitespace-nowrap border-l border-slate-200 bg-slate-100/70 px-5 py-3.5 text-right text-slate-800 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                                        Rentabilidad (Bs)
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-slate-800/80">
-                                {vuelos.data.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={7} className="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-                                            No se encontraron vuelos con los filtros aplicados.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    vuelos.data.map((v) => (
-                                        <tr
-                                            key={v.id}
-                                            className="transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/40"
-                                        >
-                                            <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-medium text-slate-700 dark:text-slate-200">
-                                                {v.fecha_fmt}
-                                            </td>
-                                            <td className="whitespace-nowrap px-4 py-3.5">
-                                                <span className="inline-flex rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-xs font-extrabold text-sky-800 dark:bg-sky-950/70 dark:text-sky-300">
-                                                    {v.numero_vuelo}
-                                                </span>
-                                                {v.tipo_vuelo === 'charter' && (
-                                                    <span className="ml-1.5 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                                                        Chárter
-                                                    </span>
-                                                )}
-                                                {v.tipo_vuelo === 'especial' && (
-                                                    <span className="ml-1.5 rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
-                                                        Especial
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
-                                                {v.ruta_label}
-                                            </td>
-                                            <td className="whitespace-nowrap px-4 py-3.5 text-center font-bold text-amber-600 dark:text-amber-400">
-                                                {v.total_pax === null ? '—' : formatNumber(v.total_pax)}
-                                            </td>
-                                            <td className="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">
-                                                {formatNumber(v.ingreso_total, 2)}
-                                            </td>
-                                            <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-rose-600 dark:text-rose-400">
-                                                {formatNumber(v.costo_combustible, 2)}
-                                            </td>
-                                            <td
-                                                className={cn(
-                                                    'whitespace-nowrap border-l border-slate-100 bg-slate-50/70 px-5 py-3.5 text-right font-extrabold dark:border-slate-800 dark:bg-slate-800/30',
-                                                    v.rentabilidad >= 0
-                                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                                        : 'text-rose-600 dark:text-rose-400',
-                                                )}
-                                            >
-                                                {v.rentabilidad >= 0 ? '+' : ''}
-                                                {formatNumber(v.rentabilidad, 2)}
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Pagination */}
-                    {vuelos.last_page > 1 && (
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5 text-xs dark:border-slate-800">
-                            <span className="text-slate-500 dark:text-slate-400">
-                                Página <strong className="text-slate-800 dark:text-white">{vuelos.current_page}</strong> de{' '}
-                                <strong className="text-slate-800 dark:text-white">{vuelos.last_page}</strong>
-                            </span>
-                            <div className="inline-flex items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    disabled={vuelos.current_page <= 1}
-                                    onClick={() => applyFilter({ page: vuelos.current_page - 1 })}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                                >
-                                    <ChevronLeft className="h-3.5 w-3.5" />
-                                    Anterior
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={vuelos.current_page >= vuelos.last_page}
-                                    onClick={() => applyFilter({ page: vuelos.current_page + 1 })}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                                >
-                                    Siguiente
-                                    <ChevronRight className="h-3.5 w-3.5" />
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </Card>
             </main>
 
             {/* Footer */}
