@@ -731,12 +731,12 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                         subtitle={`Total consolidado: ${formatBs(kpis.sat.total_bob)} en ${formatNumber(kpis.sat.dias)} días operativos (hasta ${lastDates.sat})`}
                         icon={<Wrench className="h-4 w-4" />}
                         action={
-                            <a
-                                href="/admin/reporte-servicios"
-                                className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            <Link
+                                href="/app/sat/reporte-mensual"
+                                className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
                             >
                                 Ver Reporte SAT
-                            </a>
+                            </Link>
                         }
                     />
                     <div className="h-[300px] w-full p-4">
@@ -778,9 +778,9 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                         {kpis.sat.regionales.map((reg) => {
                             const share = kpis.sat.total_bob > 0 ? (reg.total / kpis.sat.total_bob) * 100 : 0;
                             return (
-                                <a
+                                <Link
                                     key={reg.id}
-                                    href={`/admin/reporte-servicios?regional=${reg.id}`}
+                                    href={`/app/sat/reporte-mensual?regional=${reg.id}`}
                                     className="group rounded-xl border border-slate-200/80 p-3.5 transition-all hover:border-rose-300 hover:bg-rose-50/30 dark:border-slate-800 dark:hover:border-rose-900 dark:hover:bg-rose-950/20"
                                 >
                                     <div className="flex items-center justify-between gap-2">
@@ -800,7 +800,7 @@ export default function DashboardIndex({ filters, lastDates, kpis, charts }: Das
                                             style={{ width: `${Math.max(2, Math.min(100, share))}%` }}
                                         />
                                     </div>
-                                </a>
+                                </Link>
                             );
                         })}
                     </div>

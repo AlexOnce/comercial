@@ -134,8 +134,20 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             title: 'Servicios SAT',
             show: Boolean(perms?.sat),
             items: [
-                { label: 'Registro Diario', href: '/admin/registro-servicios', icon: <Wrench className="h-4 w-4" /> },
-                { label: 'Reporte Mensual', href: '/admin/reporte-servicios', icon: <FileSpreadsheet className="h-4 w-4" /> },
+                {
+                    label: 'Registro Diario',
+                    href: '/app/sat/registro-diario',
+                    icon: <Wrench className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
+                {
+                    label: 'Reporte Mensual',
+                    href: '/app/sat/reporte-mensual',
+                    icon: <FileSpreadsheet className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
                 {
                     label: 'Arrendamientos NAABOL',
                     href: '/app/arrendamientos-naabol',
@@ -143,7 +155,13 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
                     inertia: true,
                     badge: 'React',
                 },
-                { label: 'Configuración SAT', href: '/admin/configuracion-sat', icon: <Settings className="h-4 w-4" /> },
+                {
+                    label: 'Configuración SAT',
+                    href: '/app/sat/configuracion',
+                    icon: <Settings className="h-4 w-4" />,
+                    inertia: true,
+                    badge: 'React',
+                },
             ],
         },
         {
